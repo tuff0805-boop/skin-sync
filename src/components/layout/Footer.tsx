@@ -1,0 +1,65 @@
+import { Link } from 'react-router-dom'
+import { Activity, ExternalLink, Mail } from 'lucide-react'
+
+export default function Footer() {
+  return (
+    <footer className="bg-slate-900 text-slate-300">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Brand */}
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center">
+                <Activity className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <span className="font-bold text-white text-sm">Skin-Sync</span>
+                <span className="block text-[10px] text-teal-400 font-medium tracking-wide">by StarHealth Singapore</span>
+              </div>
+            </div>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
+              Helping Singapore families find safe, effective eczema relief through Graham's Natural Alternatives — TGA-listed, steroid-free, trusted since 2002.
+            </p>
+            <div className="flex items-center gap-1 mt-3 text-xs text-slate-500">
+              <Mail className="w-3 h-3" />
+              <span>hello@starhealth.sg</span>
+            </div>
+          </div>
+
+          {/* Links */}
+          <div>
+            <h4 className="text-white font-semibold text-sm mb-3">Quick Links</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/" className="hover:text-teal-400 transition-colors">Home</Link></li>
+              <li><Link to="/quiz" className="hover:text-teal-400 transition-colors">Skin Assessment</Link></li>
+              <li><Link to="/tracker" className="hover:text-teal-400 transition-colors">30-Day Tracker</Link></li>
+              <li><Link to="/proof" className="hover:text-teal-400 transition-colors">Results Wall</Link></li>
+            </ul>
+          </div>
+
+          {/* Products */}
+          <div>
+            <h4 className="text-white font-semibold text-sm mb-3">Products</h4>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a href="https://shopee.sg/starhealth" target="_blank" rel="noopener noreferrer"
+                   className="hover:text-teal-400 transition-colors flex items-center gap-1">
+                  Shop on Shopee <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+              <li className="text-slate-500">Eczema &amp; Psoriasis Cream</li>
+              <li className="text-slate-500">Baby Natural Eczema Cream</li>
+              <li className="text-slate-500">Rosacea Cream</li>
+              <li className="text-slate-500">Scalp Relief Shampoo</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+          <p>© 2025 StarHealth Pte Ltd. All rights reserved. Powered by Graham's Natural Alternatives.</p>
+          <p>Graham's products are TGA-listed in Australia. This tool does not constitute medical advice.</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

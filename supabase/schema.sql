@@ -1,0 +1,30 @@
+-- Skin-Sync Supabase Schema
+-- Graham's Natural Alternatives | StarHealth Singapore
+
+CREATE TABLE tracker_users (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  product_recommended TEXT,
+  quiz_answers JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE tracker_checkins (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_email TEXT NOT NULL,
+  day_number INTEGER NOT NULL,
+  notes TEXT,
+  photo_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE tracker_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tracker_checkins ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public insert tracker_users" ON tracker_users FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public select tracker_users" ON tracker_users FOR SELECT USING (true);
+CREATE POLICY "Public insert checkins" ON tracker_checkins FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public select checkins" ON tracker_checkins FOR SELECT USING (true);
+
+-- Storage bucket for tracker photos (run via Supabase dashboard or CLI)
+-- INSERT INTO storage.buckets (id, name, public) VALUES ('tracker-photos', 'tracker-photos', true);
