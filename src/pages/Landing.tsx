@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Shield, Baby, Stethoscope, CheckCircle2, TrendingDown, Users, Star, ChevronRight } from 'lucide-react'
+import Spline from '@splinetool/react-spline'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -70,12 +71,18 @@ export default function Landing() {
   return (
     <div className="page-transition">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 text-white">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-teal-300 rounded-full blur-3xl" />
+      <section className="relative overflow-hidden min-h-screen text-white flex items-center bg-teal-900">
+        {/* Spline 3D background */}
+        <div className="absolute inset-0 z-0">
+          <Spline
+            scene="https://prod.spline.design/U0a9-ApBJkY50LNE/scene.splinecode"
+            className="w-full h-full"
+            style={{ width: '100%', height: '100%' }}
+          />
         </div>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-28">
+        {/* Dark overlay for text readability */}
+        <div className="absolute inset-0 z-10 bg-black/20" />
+        <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-28 w-full">
           <div className="max-w-3xl">
             <Badge className="mb-4 bg-white/20 text-white border-white/30 text-xs px-3 py-1">
               Powered by Graham's Natural Alternatives · StarHealth Singapore
