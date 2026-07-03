@@ -5,18 +5,18 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --primary: 173 80% 31%;
+    --foreground: 233 26% 14%;
+    --primary: 219 59% 26%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 173 80% 31%;
+    --secondary: 219 40% 96%;
+    --secondary-foreground: 219 59% 26%;
+    --muted: 219 30% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 219 30% 94%;
+    --accent-foreground: 219 59% 26%;
+    --border: 219 20% 91%;
+    --input: 219 20% 91%;
+    --ring: 219 59% 26%;
     --radius: 0.75rem;
   }
 

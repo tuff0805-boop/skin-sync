@@ -133,11 +133,11 @@ export default function Tracker() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 page-transition">
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-md w-full text-center">
-          <div className="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Calendar className="w-7 h-7 text-teal-600" />
+          <div className="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Calendar className="w-7 h-7 text-brand-navy" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-2">30-Day Recovery Tracker</h1>
-          <p className="text-slate-500 text-sm mb-6">
+          <h1 className="text-2xl font-bold text-[#1A1A2E] mb-2">30-Day Recovery Tracker</h1>
+          <p className="text-[#4A5568] text-sm mb-6">
             Enter your email to access your personal skin recovery dashboard. If you haven't started, take the assessment first.
           </p>
           <form onSubmit={handleEmailSubmit} className="space-y-3">
@@ -154,7 +154,7 @@ export default function Tracker() {
             </Button>
           </form>
           <p className="text-xs text-slate-400 mt-4">
-            No account? <Link to="/quiz" className="text-teal-600 hover:underline">Take the free assessment first →</Link>
+            No account? <Link to="/quiz" className="text-brand-navy hover:underline">Take the free assessment first →</Link>
           </p>
         </div>
       </div>
@@ -164,23 +164,23 @@ export default function Tracker() {
   return (
     <div className="min-h-screen bg-slate-50 page-transition">
       {/* Header */}
-      <div className="bg-gradient-to-br from-teal-600 to-teal-800 text-white py-10 px-4">
+      <div className="bg-gradient-to-br from-brand-navy to-brand-navy-dark text-white py-10 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <p className="text-teal-200 text-sm mb-1">Recovery Tracker</p>
+              <p className="text-blue-200 text-sm mb-1">Recovery Tracker</p>
               <h1 className="text-2xl md:text-3xl font-bold">Your 30-Day Journey</h1>
-              <p className="text-teal-200 text-sm mt-1">{email}</p>
+              <p className="text-blue-200 text-sm mt-1">{email}</p>
             </div>
             <div className="text-right">
               <p className="text-4xl font-bold">{progressPct}%</p>
-              <p className="text-teal-200 text-xs">complete</p>
+              <p className="text-blue-200 text-xs">complete</p>
             </div>
           </div>
           <Progress value={progressPct} className="h-3 bg-white/20 [&>div]:bg-white" />
           <div className="flex items-center justify-between mt-2">
-            <span className="text-teal-200 text-xs">{completedDays} days logged</span>
-            <span className="text-teal-200 text-xs">{30 - completedDays} remaining</span>
+            <span className="text-blue-200 text-xs">{completedDays} days logged</span>
+            <span className="text-blue-200 text-xs">{30 - completedDays} remaining</span>
           </div>
 
           {/* Stats row */}
@@ -188,17 +188,17 @@ export default function Tracker() {
             <div className="bg-white/10 rounded-xl p-3 text-center">
               <Flame className="w-5 h-5 text-orange-300 mx-auto mb-1" />
               <p className="font-bold text-lg">{completedDays}</p>
-              <p className="text-teal-200 text-xs">Days logged</p>
+              <p className="text-blue-200 text-xs">Days logged</p>
             </div>
             <div className="bg-white/10 rounded-xl p-3 text-center">
               <CheckCircle2 className="w-5 h-5 text-green-300 mx-auto mb-1" />
               <p className="font-bold text-lg">Week {currentWeek}</p>
-              <p className="text-teal-200 text-xs">Current phase</p>
+              <p className="text-blue-200 text-xs">Current phase</p>
             </div>
             <div className="bg-white/10 rounded-xl p-3 text-center">
               <Trophy className="w-5 h-5 text-amber-300 mx-auto mb-1" />
               <p className="font-bold text-lg">{30 - completedDays}</p>
-              <p className="text-teal-200 text-xs">Days to go</p>
+              <p className="text-blue-200 text-xs">Days to go</p>
             </div>
           </div>
         </div>
@@ -206,8 +206,8 @@ export default function Tracker() {
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         {/* Motivational message */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
-          <p className="text-teal-700 font-medium text-sm">{getMotivationalMessage(completedDays)}</p>
+        <div className="bg-white rounded-2xl p-4 border border-brand-navy/10 shadow-sm">
+          <p className="text-brand-navy font-medium text-sm">{getMotivationalMessage(completedDays)}</p>
         </div>
 
         {/* Week sections */}
@@ -216,11 +216,11 @@ export default function Tracker() {
           const days = Array.from({ length: 7 }, (_, i) => (week - 1) * 7 + i + 1)
           return (
             <div key={week} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-slate-50 bg-slate-50/50">
+              <div className="p-4 border-b border-slate-50 bg-brand-light/30">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{weekInfo.title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5 max-w-md">{weekInfo.message}</p>
+                    <h3 className="font-semibold text-brand-navy text-sm">{weekInfo.title}</h3>
+                    <p className="text-xs text-[#4A5568] mt-0.5 max-w-md">{weekInfo.message}</p>
                   </div>
                   <Badge variant={days.some((d) => checkins[d]) ? 'default' : 'secondary'} className="text-xs ml-2 shrink-0">
                     {days.filter((d) => checkins[d]).length}/{days.length}
@@ -238,16 +238,16 @@ export default function Tracker() {
                       className={cn(
                         'relative aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-medium transition-all hover:scale-105 active:scale-95 border-2',
                         done
-                          ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+                          ? 'bg-brand-navy text-white border-brand-navy shadow-sm'
+                          : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-brand-navy hover:bg-brand-light'
                       )}
                     >
                       <span>{day}</span>
                       {isPhoto && (
-                        <Camera className={cn('w-3 h-3 mt-0.5', done ? 'text-teal-200' : 'text-teal-400')} />
+                        <Camera className={cn('w-3 h-3 mt-0.5', done ? 'text-blue-200' : 'text-brand-navy/50')} />
                       )}
                       {done && !isPhoto && (
-                        <CheckCircle2 className="w-3 h-3 text-teal-200 mt-0.5" />
+                        <CheckCircle2 className="w-3 h-3 text-blue-200 mt-0.5" />
                       )}
                       {!done && !isPhoto && (
                         <Circle className="w-3 h-3 text-slate-300 mt-0.5" />
@@ -263,20 +263,20 @@ export default function Tracker() {
         {/* Timeline */}
         {completedDays > 0 && (
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <h3 className="font-semibold text-slate-800 mb-4">Your Skin Journey Timeline</h3>
+            <h3 className="font-semibold text-[#1A1A2E] mb-4">Your Skin Journey Timeline</h3>
             <div className="space-y-3">
               {Object.entries(checkins)
                 .sort(([a], [b]) => Number(b) - Number(a))
                 .slice(0, 5)
                 .map(([dayStr, checkin]) => (
                   <div key={dayStr} className="flex gap-3 items-start">
-                    <div className="w-8 h-8 bg-teal-50 rounded-full flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="text-xs font-bold text-teal-600">{dayStr}</span>
+                    <div className="w-8 h-8 bg-brand-light rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="text-xs font-bold text-brand-navy">{dayStr}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-slate-600">Day {dayStr}</p>
+                      <p className="text-xs font-medium text-[#4A5568]">Day {dayStr}</p>
                       {checkin.notes && (
-                        <p className="text-sm text-slate-700 mt-0.5 truncate">"{checkin.notes}"</p>
+                        <p className="text-sm text-[#1A1A2E] mt-0.5 truncate">"{checkin.notes}"</p>
                       )}
                       {checkin.photo_url && (
                         <Badge variant="outline" className="mt-1 text-xs">📸 Photo logged</Badge>
@@ -295,8 +295,8 @@ export default function Tracker() {
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl animate-scale-in">
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
               <div>
-                <h3 className="font-bold text-slate-800">Day {activeDay} Check-In</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="font-bold text-[#1A1A2E]">Day {activeDay} Check-In</h3>
+                <p className="text-xs text-[#4A5568] mt-0.5">
                   {PHOTO_DAYS.includes(activeDay) ? 'Photo upload available today 📸' : 'Log how your skin feels today'}
                 </p>
               </div>
@@ -307,9 +307,9 @@ export default function Tracker() {
 
             <div className="p-5 space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700 block mb-1.5">How is your skin today?</label>
+                <label className="text-sm font-medium text-[#1A1A2E] block mb-1.5">How is your skin today?</label>
                 <textarea
-                  className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  className="w-full rounded-xl border border-slate-200 p-3 text-sm text-[#1A1A2E] resize-none focus:outline-none focus:ring-2 focus:ring-brand-navy focus:border-transparent"
                   rows={3}
                   placeholder="e.g. Less itchy than yesterday. Redness has calmed. Continuing twice daily application."
                   value={noteText}
@@ -319,7 +319,7 @@ export default function Tracker() {
 
               {PHOTO_DAYS.includes(activeDay) && (
                 <div>
-                  <label className="text-sm font-medium text-slate-700 block mb-1.5">
+                  <label className="text-sm font-medium text-[#1A1A2E] block mb-1.5">
                     Progress Photo (Day {activeDay})
                   </label>
                   {photoPreview ? (
@@ -335,7 +335,7 @@ export default function Tracker() {
                   ) : (
                     <button
                       onClick={() => fileRef.current?.click()}
-                      className="w-full h-24 border-2 border-dashed border-teal-200 rounded-xl flex flex-col items-center justify-center text-teal-600 hover:bg-teal-50 transition-colors"
+                      className="w-full h-24 border-2 border-dashed border-brand-navy/30 rounded-xl flex flex-col items-center justify-center text-brand-navy hover:bg-brand-light transition-colors"
                     >
                       <Upload className="w-5 h-5 mb-1" />
                       <span className="text-xs">Tap to upload photo</span>

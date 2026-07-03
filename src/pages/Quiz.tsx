@@ -124,7 +124,7 @@ export default function Quiz() {
           <Progress value={progress} className="h-2" />
           <div className="flex justify-between mt-1">
             <span className="text-xs text-slate-400">Skin Assessment</span>
-            <span className="text-xs text-teal-600 font-medium">{Math.round(progress)}% complete</span>
+            <span className="text-xs text-brand-navy font-medium">{Math.round(progress)}% complete</span>
           </div>
         </div>
 
@@ -135,11 +135,11 @@ export default function Quiz() {
             animating ? 'opacity-0 translate-x-2' : 'opacity-100 translate-x-0'
           )}
         >
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-2">
+          <h2 className="text-xl md:text-2xl font-bold text-[#1A1A2E] mb-2">
             {question.question}
           </h2>
           {question.subtext && (
-            <p className="text-slate-500 text-sm mb-6">{question.subtext}</p>
+            <p className="text-[#4A5568] text-sm mb-6">{question.subtext}</p>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -148,21 +148,21 @@ export default function Quiz() {
                 key={opt.value}
                 onClick={() => handleSelect(opt.value)}
                 className={cn(
-                  'relative flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-150 hover:border-teal-400 hover:bg-teal-50/50 group',
+                  'relative flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-150 hover:border-brand-navy hover:bg-brand-light group',
                   selected === opt.value
-                    ? 'border-teal-600 bg-teal-50 shadow-sm'
+                    ? 'border-brand-navy bg-brand-light shadow-sm'
                     : 'border-slate-200 bg-white'
                 )}
               >
                 <span className="text-2xl leading-none">{opt.emoji}</span>
                 <span className={cn(
                   'font-medium text-sm leading-tight',
-                  selected === opt.value ? 'text-teal-800' : 'text-slate-700'
+                  selected === opt.value ? 'text-brand-navy' : 'text-slate-700'
                 )}>
                   {opt.label}
                 </span>
                 {selected === opt.value && (
-                  <CheckCircle2 className="w-4 h-4 text-teal-600 absolute top-3 right-3" />
+                  <CheckCircle2 className="w-4 h-4 text-brand-navy absolute top-3 right-3" />
                 )}
               </button>
             ))}
@@ -198,8 +198,8 @@ export default function Quiz() {
               key={i}
               className={cn(
                 'h-1.5 rounded-full transition-all duration-300',
-                i < current ? 'w-6 bg-teal-500' :
-                i === current ? 'w-6 bg-teal-600' :
+                i < current ? 'w-6 bg-brand-navy/60' :
+                i === current ? 'w-6 bg-brand-navy' :
                 'w-3 bg-slate-200'
               )}
             />

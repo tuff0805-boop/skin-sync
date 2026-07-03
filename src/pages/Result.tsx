@@ -23,7 +23,7 @@ const products: Record<string, Product> = {
     tagline: 'Gentle care for the most sensitive skin',
     reason: "Based on your answers, this is for a young child or baby. Graham's Baby formula uses the mildest active concentrations, free from fragrances and parabens, specifically trialled for infant-sensitive skin.",
     highlights: ['Fragrance-free', 'Paraben-free', 'TGA Listed', 'Safe from birth'],
-    gradient: 'from-pink-50 to-purple-50',
+    gradient: 'from-brand-light to-blue-50',
   },
   rosacea: {
     name: "Graham's Rosacea Cream",
@@ -39,7 +39,7 @@ const products: Record<string, Product> = {
     tagline: 'Relieves scalp eczema and seborrheic dermatitis',
     reason: "Your primary concern is scalp irritation, flaking, or eczema. Graham's Scalp Shampoo targets scalp-specific inflammation, reducing flaking and itching with daily or alternate-day use.",
     highlights: ['Targets scalp eczema', 'Reduces flaking', 'SLS-free formula', 'Gentle daily use'],
-    gradient: 'from-blue-50 to-teal-50',
+    gradient: 'from-brand-light to-blue-50',
   },
   eczema: {
     name: "Graham's Eczema & Psoriasis Cream",
@@ -47,7 +47,7 @@ const products: Record<string, Product> = {
     tagline: 'The flagship formula for persistent eczema',
     reason: "Your answers indicate classic eczema symptoms — dry, itchy, red patches — potentially recurring or moderate in severity. Graham's flagship cream is the most clinically tested product in their range.",
     highlights: ['Active colloidal oatmeal', 'Reduces itch cycle', 'Long-term safe', 'Most popular formula'],
-    gradient: 'from-teal-50 to-green-50',
+    gradient: 'from-brand-light to-blue-50',
   },
   sensitive: {
     name: "Graham's Natural Sensitive Skin Lotion",
@@ -55,7 +55,7 @@ const products: Record<string, Product> = {
     tagline: 'Everyday moisture for sensitive, dry skin',
     reason: "Your skin profile suggests general dryness and sensitivity without a specific diagnosis. Graham's Sensitive Skin Lotion is an ideal daily moisturiser that strengthens the skin barrier over time.",
     highlights: ['Daily moisturiser', 'Strengthens barrier', 'Light, non-greasy', 'Whole family safe'],
-    gradient: 'from-slate-50 to-blue-50',
+    gradient: 'from-slate-50 to-brand-light',
   },
 }
 
@@ -119,8 +119,8 @@ export default function Result() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="text-center max-w-md">
           <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-slate-800 mb-2">No assessment found</h2>
-          <p className="text-slate-500 mb-6">Please complete the skin assessment first to see your recommendation.</p>
+          <h2 className="text-xl font-bold text-[#1A1A2E] mb-2">No assessment found</h2>
+          <p className="text-[#4A5568] mb-6">Please complete the skin assessment first to see your recommendation.</p>
           <Button asChild><Link to="/quiz">Take Assessment</Link></Button>
         </div>
       </div>
@@ -130,12 +130,12 @@ export default function Result() {
   return (
     <div className="min-h-screen bg-slate-50 page-transition">
       {/* Hero result */}
-      <div className={`bg-gradient-to-br ${product.gradient} border-b border-slate-100 py-12 px-4`}>
+      <div className={`bg-gradient-to-br ${product.gradient} border-b border-brand-navy/10 py-12 px-4`}>
         <div className="max-w-2xl mx-auto text-center">
           <Badge variant="outline" className="mb-4 bg-white/80">Your Personalised Recommendation</Badge>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">{product.name}</h1>
-          <p className="text-slate-500 mb-4">{product.tagline}</p>
-          <div className="text-3xl font-bold text-teal-600 mb-6">{product.price}</div>
+          <h1 className="text-2xl md:text-3xl font-bold text-[#1A1A2E] mb-2">{product.name}</h1>
+          <p className="text-[#4A5568] mb-4">{product.tagline}</p>
+          <div className="text-3xl font-bold text-brand-navy mb-6">{product.price}</div>
 
           <div className="flex flex-wrap justify-center gap-2 mb-6">
             {product.highlights.map((h) => (
@@ -158,23 +158,23 @@ export default function Result() {
         {/* Why this product */}
         <Card>
           <CardContent className="pt-6">
-            <h2 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-              <Shield className="w-4 h-4 text-teal-600" />
+            <h2 className="font-semibold text-[#1A1A2E] mb-3 flex items-center gap-2">
+              <Shield className="w-4 h-4 text-brand-navy" />
               Why we recommended this for you
             </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">{product.reason}</p>
+            <p className="text-[#4A5568] text-sm leading-relaxed">{product.reason}</p>
           </CardContent>
         </Card>
 
         {/* Answer summary */}
         <Card>
           <CardContent className="pt-6">
-            <h2 className="font-semibold text-slate-800 mb-3">Your Assessment Summary</h2>
+            <h2 className="font-semibold text-[#1A1A2E] mb-3">Your Assessment Summary</h2>
             <div className="grid grid-cols-2 gap-3">
               {Object.entries(answers).map(([key, value]) => (
-                <div key={key} className="bg-slate-50 rounded-lg p-3">
-                  <p className="text-xs text-slate-400 capitalize mb-0.5">{key}</p>
-                  <p className="text-sm font-medium text-slate-700 capitalize">{value}</p>
+                <div key={key} className="bg-brand-light rounded-lg p-3">
+                  <p className="text-xs text-[#4A5568] capitalize mb-0.5">{key}</p>
+                  <p className="text-sm font-medium text-brand-navy capitalize">{value}</p>
                 </div>
               ))}
             </div>
@@ -185,7 +185,7 @@ export default function Result() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold text-slate-800 flex items-center gap-2">
+              <h2 className="font-semibold text-[#1A1A2E] flex items-center gap-2">
                 <Star className="w-4 h-4 text-amber-500" />
                 You might also benefit from
               </h2>
@@ -193,10 +193,10 @@ export default function Result() {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-slate-800 text-sm">{secondaryProduct.name}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{secondaryProduct.tagline}</p>
+                <p className="font-medium text-[#1A1A2E] text-sm">{secondaryProduct.name}</p>
+                <p className="text-xs text-[#4A5568] mt-0.5">{secondaryProduct.tagline}</p>
               </div>
-              <span className="font-bold text-teal-600 text-sm ml-4 whitespace-nowrap">{secondaryProduct.price}</span>
+              <span className="font-bold text-brand-navy text-sm ml-4 whitespace-nowrap">{secondaryProduct.price}</span>
             </div>
             <Button variant="outline" size="sm" className="mt-3 w-full" asChild>
               <a href="https://shopee.sg/starhealth" target="_blank" rel="noopener noreferrer">
@@ -207,18 +207,18 @@ export default function Result() {
         </Card>
 
         {/* Tracker enrolment */}
-        <Card className="border-teal-200 bg-gradient-to-br from-teal-50 to-white">
+        <Card className="border-brand-navy/20 bg-gradient-to-br from-brand-light to-white">
           <CardContent className="pt-6">
             {enrolled ? (
               <div className="text-center py-4">
-                <CheckCircle2 className="w-12 h-12 text-teal-600 mx-auto mb-3" />
-                <h3 className="font-bold text-teal-800 text-lg mb-1">You're enrolled!</h3>
-                <p className="text-teal-600 text-sm">Redirecting you to your 30-day tracker…</p>
+                <CheckCircle2 className="w-12 h-12 text-brand-navy mx-auto mb-3" />
+                <h3 className="font-bold text-brand-navy text-lg mb-1">You're enrolled!</h3>
+                <p className="text-[#4A5568] text-sm">Redirecting you to your 30-day tracker…</p>
               </div>
             ) : (
               <>
-                <h2 className="font-semibold text-teal-800 mb-1">Start Your 30-Day Recovery Tracker</h2>
-                <p className="text-teal-700 text-sm mb-4">
+                <h2 className="font-semibold text-brand-navy mb-1">Start Your 30-Day Recovery Tracker</h2>
+                <p className="text-[#4A5568] text-sm mb-4">
                   Enter your email to begin tracking your skin's progress. We'll save your recommendation and daily check-ins securely.
                 </p>
                 <form onSubmit={handleEnroll} className="flex flex-col sm:flex-row gap-3">

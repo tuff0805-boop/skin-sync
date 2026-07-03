@@ -27,7 +27,7 @@ const steps = [
     number: '01',
     title: 'Take the Free Assessment',
     description: 'Answer 5 quick questions about your skin concern, symptoms, and history. Takes under 2 minutes.',
-    color: 'bg-teal-50 text-teal-700',
+    color: 'bg-brand-light text-brand-navy',
   },
   {
     number: '02',
@@ -71,7 +71,7 @@ export default function Landing() {
   return (
     <div className="page-transition">
       {/* Hero */}
-      <section className="relative overflow-hidden min-h-screen text-white flex items-center bg-teal-900">
+      <section className="relative overflow-hidden min-h-screen text-white flex items-center bg-brand-navy">
         {/* Spline 3D background */}
         <div className="absolute inset-0 z-0">
           <Spline
@@ -88,11 +88,11 @@ export default function Landing() {
               Powered by Graham's Natural Alternatives · StarHealth Singapore
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              Find Your Perfect{' '}
-              <span className="text-teal-200">Eczema Solution</span>
-              {' '}— Free Skin Assessment in 2 Minutes
+              Singapore's Trusted{' '}
+              <span className="text-blue-200">Eczema Relief</span>
+              {' '}— Find Your Graham's Solution in 2 Minutes
             </h1>
-            <p className="text-lg md:text-xl text-teal-100 mb-8 leading-relaxed max-w-2xl">
+            <p className="text-lg md:text-xl text-blue-100 mb-8 leading-relaxed max-w-2xl">
               Graham's Natural Alternatives are TGA-listed, completely steroid-free, and proven safe from 2 years old.
               Get a personalised recommendation and track your 30-day recovery — all at no cost.
             </p>
@@ -112,30 +112,30 @@ export default function Landing() {
       </section>
 
       {/* Stats bar */}
-      <section className="bg-white border-b border-slate-100">
+      <section className="bg-brand-navy text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             <div className="text-center">
-              <div className="flex items-center justify-center gap-1 text-2xl md:text-3xl font-bold text-teal-600 mb-1">
+              <div className="flex items-center justify-center gap-1 text-2xl md:text-3xl font-bold text-blue-200 mb-1">
                 <Users className="w-5 h-5" />
                 1 in 5
               </div>
-              <p className="text-xs md:text-sm text-slate-500 leading-tight">Singapore children have eczema <span className="text-slate-400">(National Skin Centre)</span></p>
+              <p className="text-xs md:text-sm text-blue-200/80 leading-tight">Singapore children have eczema <span className="text-white/50">(National Skin Centre)</span></p>
             </div>
             <div className="text-center">
-              <div className="flex items-center justify-center gap-1 text-2xl md:text-3xl font-bold text-teal-600 mb-1">
+              <div className="flex items-center justify-center gap-1 text-2xl md:text-3xl font-bold text-blue-200 mb-1">
                 <TrendingDown className="w-5 h-5" />
                 50%
               </div>
-              <p className="text-xs md:text-sm text-slate-500 leading-tight">Lower cost vs GP consultation (SGD 35–45 vs SGD 80–120)</p>
+              <p className="text-xs md:text-sm text-blue-200/80 leading-tight">Lower cost vs GP consultation (SGD 35–45 vs SGD 80–120)</p>
             </div>
             <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-teal-600 mb-1">30 Days</div>
-              <p className="text-xs md:text-sm text-slate-500 leading-tight">Recovery tracker with weekly photo check-ins</p>
+              <div className="text-2xl md:text-3xl font-bold text-blue-200 mb-1">30 Days</div>
+              <p className="text-xs md:text-sm text-blue-200/80 leading-tight">Recovery tracker with weekly photo check-ins</p>
             </div>
             <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-teal-600 mb-1">2002</div>
-              <p className="text-xs md:text-sm text-slate-500 leading-tight">Years trusted by families across Australia &amp; Asia</p>
+              <div className="text-2xl md:text-3xl font-bold text-blue-200 mb-1">2002</div>
+              <p className="text-xs md:text-sm text-blue-200/80 leading-tight">Years trusted by families across Australia &amp; Asia</p>
             </div>
           </div>
         </div>
@@ -146,21 +146,21 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <Badge variant="outline" className="mb-3">Why Graham's Natural Alternatives</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#1A1A2E] mb-4">
               Safe. Certified. Effective.
             </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
+            <p className="text-[#4A5568] max-w-xl mx-auto">
               Every Graham's product is formulated with nature-derived ingredients, backed by TGA registration, and designed for the most sensitive skin.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {trustBadges.map(({ icon: Icon, title, description }) => (
-              <div key={title} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mb-4">
-                  <Icon className="w-6 h-6 text-teal-600" />
+              <div key={title} className="bg-brand-light rounded-2xl p-6 shadow-sm border border-brand-navy/20 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center mb-4 shadow-sm">
+                  <Icon className="w-6 h-6 text-brand-navy" />
                 </div>
-                <h3 className="font-semibold text-slate-800 text-lg mb-2">{title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{description}</p>
+                <h3 className="font-semibold text-brand-navy text-lg mb-2">{title}</h3>
+                <p className="text-[#4A5568] text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
@@ -172,10 +172,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <Badge variant="outline" className="mb-3">Simple 3-Step Process</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#1A1A2E] mb-4">
               Your Path to Clearer Skin
             </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
+            <p className="text-[#4A5568] max-w-xl mx-auto">
               From assessment to recovery, we guide you through every step with science-backed recommendations and daily accountability.
             </p>
           </div>
@@ -191,8 +191,8 @@ export default function Landing() {
                   <div className={`w-16 h-16 ${step.color} rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold`}>
                     {step.number}
                   </div>
-                  <h3 className="font-semibold text-slate-800 text-lg mb-2">{step.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">{step.description}</p>
+                  <h3 className="font-semibold text-[#1A1A2E] text-lg mb-2">{step.title}</h3>
+                  <p className="text-[#4A5568] text-sm leading-relaxed">{step.description}</p>
                 </div>
               </div>
             ))}
@@ -213,10 +213,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <Badge variant="outline" className="mb-3">Real Singapore Families</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#1A1A2E] mb-4">
               30-Day Recovery Stories
             </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
+            <p className="text-[#4A5568] max-w-xl mx-auto">
               These results were logged on the Skin-Sync tracker by real users across Singapore. Individual results may vary.
             </p>
           </div>
@@ -228,10 +228,10 @@ export default function Landing() {
                     <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <p className="text-slate-600 text-sm leading-relaxed flex-1 italic mb-4">"{t.text}"</p>
+                <p className="text-[#4A5568] text-sm leading-relaxed flex-1 italic mb-4">"{t.text}"</p>
                 <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                   <div>
-                    <p className="font-semibold text-slate-800 text-sm">{t.name}</p>
+                    <p className="font-semibold text-[#1A1A2E] text-sm">{t.name}</p>
                     <p className="text-xs text-slate-400">{t.role}</p>
                   </div>
                   <Badge variant="outline" className="text-xs">{t.days}</Badge>
@@ -243,7 +243,7 @@ export default function Landing() {
       </section>
 
       {/* 30-day tracker preview */}
-      <section className="py-16 md:py-20 bg-gradient-to-br from-teal-600 to-teal-800 text-white">
+      <section className="py-16 md:py-20 bg-gradient-to-br from-brand-navy to-brand-navy-dark text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
@@ -251,7 +251,7 @@ export default function Landing() {
               <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
                 Track Your Skin's Journey, Day by Day
               </h2>
-              <p className="text-teal-100 mb-6 leading-relaxed">
+              <p className="text-blue-100 mb-6 leading-relaxed">
                 Accountability is the key to recovery. Our built-in tracker lets you log daily notes, upload progress photos at Day 0, 15, and 30, and visualise your improvement over the full month.
               </p>
               <ul className="space-y-3 mb-8">
@@ -262,8 +262,8 @@ export default function Landing() {
                   'Anonymised results shared on the Proof Wall',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-teal-300 mt-0.5 flex-shrink-0" />
-                    <span className="text-teal-100 text-sm">{item}</span>
+                    <CheckCircle2 className="w-5 h-5 text-blue-300 mt-0.5 flex-shrink-0" />
+                    <span className="text-blue-100 text-sm">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -276,22 +276,22 @@ export default function Landing() {
             </div>
             {/* Tracker visual preview */}
             <div className="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
-              <p className="text-teal-200 text-xs font-semibold uppercase tracking-wide mb-4">Your 30-Day Journey Preview</p>
+              <p className="text-blue-200 text-xs font-semibold uppercase tracking-wide mb-4">Your 30-Day Journey Preview</p>
               <div className="grid grid-cols-6 gap-1.5 mb-4">
                 {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => (
                   <div
                     key={day}
                     className={`aspect-square rounded-lg flex items-center justify-center text-xs font-medium transition-all
-                      ${day <= 7 ? 'bg-teal-400 text-white' :
-                        day <= 10 ? 'bg-white/30 text-white' : 'bg-white/10 text-teal-200'}`}
+                      ${day <= 7 ? 'bg-blue-300 text-brand-navy font-bold' :
+                        day <= 10 ? 'bg-white/30 text-white' : 'bg-white/10 text-blue-200'}`}
                   >
                     {day}
                   </div>
                 ))}
               </div>
               <div className="bg-white/10 rounded-xl p-3 mt-2">
-                <p className="text-xs text-teal-200 font-medium mb-1">Week 1 Complete ✓</p>
-                <p className="text-xs text-teal-100">"Itching has reduced. Skin feels less inflamed after 7 days of consistent use."</p>
+                <p className="text-xs text-blue-200 font-medium mb-1">Week 1 Complete ✓</p>
+                <p className="text-xs text-blue-100">"Itching has reduced. Skin feels less inflamed after 7 days of consistent use."</p>
               </div>
             </div>
           </div>
@@ -301,10 +301,10 @@ export default function Landing() {
       {/* Final CTA */}
       <section className="py-16 bg-white">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#1A1A2E] mb-4">
             Ready to Find Your Solution?
           </h2>
-          <p className="text-slate-500 mb-8">
+          <p className="text-[#4A5568] mb-8">
             Take the free 2-minute assessment and get a personalised Graham's product recommendation matched to your unique skin profile.
           </p>
           <Button size="xl" asChild>

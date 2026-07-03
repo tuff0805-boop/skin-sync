@@ -8,13 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-teal-600 text-white hover:bg-teal-700 shadow-sm hover:shadow-md active:scale-95',
+        default: 'bg-brand-navy text-white hover:bg-brand-navy-dark shadow-sm hover:shadow-md active:scale-95',
         destructive: 'bg-red-500 text-white hover:bg-red-600',
-        outline: 'border-2 border-teal-600 bg-transparent text-teal-600 hover:bg-teal-50',
+        outline: 'border-2 border-brand-navy bg-transparent text-brand-navy hover:bg-brand-light',
         secondary: 'bg-slate-100 text-slate-800 hover:bg-slate-200',
-        ghost: 'hover:bg-slate-100 text-slate-700',
-        link: 'text-teal-600 underline-offset-4 hover:underline',
-        white: 'bg-white text-teal-700 hover:bg-teal-50 shadow-sm hover:shadow-md active:scale-95',
+        ghost: 'hover:bg-brand-light text-slate-700',
+        link: 'text-brand-navy underline-offset-4 hover:underline',
+        white: 'bg-white text-brand-navy hover:bg-brand-light shadow-sm hover:shadow-md active:scale-95',
       },
       size: {
         default: 'h-11 px-6 py-2',
