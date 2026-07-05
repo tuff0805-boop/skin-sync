@@ -53,7 +53,12 @@ export default function Footer() {
 
         <div className="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
           <p>© 2025 StarHealth Pte Ltd. All rights reserved. Powered by Graham's Natural Alternatives.</p>
-          <p>Graham's products are TGA-listed in Australia. This tool does not constitute medical advice.</p>
+          <div className="flex items-center gap-4">
+            <p>Graham's products are TGA-listed in Australia. This tool does not constitute medical advice.</p>
+            <Link to="/qr" className="text-slate-600 hover:text-white transition-colors whitespace-nowrap">
+              Staff Resources
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

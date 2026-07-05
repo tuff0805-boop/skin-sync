@@ -8,6 +8,7 @@ import Tracker from '@/pages/Tracker'
 import ProofWall from '@/pages/ProofWall'
 import Kiosk from '@/pages/kiosk/Kiosk'
 import Shopee from '@/pages/Shopee'
+import QRHandout from '@/pages/QRHandout'
 
 function AppShell() {
   const location = useLocation()
@@ -28,6 +29,7 @@ function AppShell() {
           <Route path="/tracker" element={<Tracker />} />
           <Route path="/proof" element={<ProofWall />} />
           <Route path="/shopee" element={<Shopee />} />
+          <Route path="/qr" element={<QRHandout />} />
         </Routes>
       </main>
       <Footer />
