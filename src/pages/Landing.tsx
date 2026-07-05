@@ -316,6 +316,16 @@ export default function Landing() {
           <p className="text-xs text-slate-400 mt-4">No account required · Takes under 2 minutes · Results are instant</p>
         </div>
       </section>
+
+      {/* Staff kiosk launch — subtle, footer-level */}
+      <div className="bg-slate-50 border-t border-slate-100 py-3 px-4 text-center">
+        <Link
+          to="/kiosk"
+          className="text-xs text-slate-300 hover:text-slate-500 transition-colors"
+        >
+          Staff: Launch Kiosk Mode →
+        </Link>
+      </div>
     </div>
   )
 }
