@@ -7,6 +7,7 @@ import Result from '@/pages/Result'
 import Tracker from '@/pages/Tracker'
 import ProofWall from '@/pages/ProofWall'
 import Kiosk from '@/pages/kiosk/Kiosk'
+import Shopee from '@/pages/Shopee'
 
 function AppShell() {
   const location = useLocation()
@@ -26,6 +27,7 @@ function AppShell() {
           <Route path="/result" element={<Result />} />
           <Route path="/tracker" element={<Tracker />} />
           <Route path="/proof" element={<ProofWall />} />
+          <Route path="/shopee" element={<Shopee />} />
         </Routes>
       </main>
       <Footer />
