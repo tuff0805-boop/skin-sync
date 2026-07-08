@@ -13,6 +13,12 @@ export interface TrackerUser {
   created_at?: string
 }
 
+export interface SmartLoopReturn {
+  id?: string
+  returned_at: string
+  created_at?: string
+}
+
 export interface TrackerCheckin {
   id?: string
   user_email: string

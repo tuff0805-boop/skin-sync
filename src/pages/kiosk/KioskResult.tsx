@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { KioskScreen, QuizAnswers, KioskProduct } from './types'
+import type { QuizAnswers, KioskProduct } from './types'
+import { NAVY, RED_ACCENT } from './types'
 
 const products: Record<string, KioskProduct> = {
   baby: {
@@ -50,183 +51,81 @@ function getProductKey(answers: QuizAnswers): string {
 
 interface Props {
   answers: QuizAnswers
-  onAdvance: (screen: KioskScreen) => void
-  onLogoTap: () => void
+  onDone: () => void
 }
 
 const COUNTDOWN_SECONDS = 45
 
-export default function KioskResult({ answers, onAdvance, onLogoTap }: Props) {
+export default function KioskResult({ answers, onDone }: Props) {
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS)
-
-  const productKey = getProductKey(answers)
-  const product = products[productKey]
+  const product = products[getProductKey(answers)]
 
   useEffect(() => {
     const t = setInterval(() => {
       setCountdown((c) => {
-        if (c <= 1) {
-          clearInterval(t)
-          onAdvance('thankyou')
-          return 0
-        }
+        if (c <= 1) { clearInterval(t); onDone(); return 0 }
         return c - 1
       })
     }, 1000)
     return () => clearInterval(t)
-  }, [onAdvance])
+  }, [onDone])
 
   return (
     <div className="kiosk-screen flex flex-col bg-white">
-      {/* Top bar */}
-      <div
-        className="flex items-center justify-between px-10 py-5 border-b shrink-0"
-        style={{ borderColor: '#EEF2F8' }}
-      >
-        <button onClick={onLogoTap} className="focus:outline-none select-none">
-          <img src="/starhealth-logo.jpg" alt="StarHealth" className="h-12 w-auto object-contain" />
-        </button>
-        <div
-          className="px-5 py-2 rounded-full font-semibold text-white"
-          style={{ background: '#1B3A6B', fontSize: '1rem' }}
-        >
+      <div className="flex items-center justify-between px-10 py-5 border-b shrink-0" style={{ borderColor: '#EEF2F8' }}>
+        <img src="/starhealth-logo.jpg" alt="StarHealth" className="h-12 w-auto object-contain" />
+        <div className="px-5 py-2 rounded-full font-semibold text-white" style={{ background: NAVY, fontSize: '1rem' }}>
           Your Personalised Result
         </div>
-        {/* Countdown */}
         <div className="text-right">
           <p className="text-slate-400" style={{ fontSize: '0.85rem' }}>Returning to home in</p>
-          <p
-            className="font-bold tabular-nums"
-            style={{ color: countdown <= 10 ? '#C8102E' : '#1B3A6B', fontSize: '1.6rem' }}
-          >
-            {countdown}s
-          </p>
+          <p className="font-bold tabular-nums" style={{ color: countdown <= 10 ? RED_ACCENT : NAVY, fontSize: '1.6rem' }}>{countdown}s</p>
         </div>
       </div>
 
-      {/* Main content */}
       <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left — product info */}
-        <div
-          className="flex-1 flex flex-col justify-center px-12 py-8 border-r"
-          style={{ borderColor: '#EEF2F8' }}
-        >
-          <div
-            className="inline-block self-start px-4 py-1.5 rounded-full font-bold text-white mb-6"
-            style={{ background: '#C8102E', fontSize: '0.9rem', letterSpacing: '0.05em' }}
-          >
+        <div className="flex-1 flex flex-col justify-center px-12 py-8 border-r" style={{ borderColor: '#EEF2F8' }}>
+          <div className="inline-block self-start px-4 py-1.5 rounded-full font-bold text-white mb-6" style={{ background: RED_ACCENT, fontSize: '0.9rem', letterSpacing: '0.05em' }}>
             RECOMMENDED FOR YOU
           </div>
-
-          <h2
-            className="font-bold text-[#1B3A6B] mb-2 leading-tight"
-            style={{ fontSize: '2rem' }}
-          >
-            {product.name}
-          </h2>
-          <p className="text-slate-500 mb-4" style={{ fontSize: '1.2rem' }}>
-            {product.tagline}
-          </p>
-          <p
-            className="font-bold mb-5"
-            style={{ color: '#1B3A6B', fontSize: '2rem' }}
-          >
-            {product.price}
-          </p>
-
-          <p className="text-slate-600 mb-6 leading-relaxed" style={{ fontSize: '1.1rem' }}>
-            {product.reason}
-          </p>
-
+          <h2 className="font-bold mb-2 leading-tight" style={{ color: NAVY, fontSize: '2rem' }}>{product.name}</h2>
+          <p className="text-slate-500 mb-4" style={{ fontSize: '1.2rem' }}>{product.tagline}</p>
+          <p className="font-bold mb-5" style={{ color: NAVY, fontSize: '2rem' }}>{product.price}</p>
+          <p className="text-slate-600 mb-6 leading-relaxed" style={{ fontSize: '1.1rem' }}>{product.reason}</p>
           <div className="flex flex-wrap gap-2">
             {product.highlights.map((h) => (
-              <span
-                key={h}
-                className="px-4 py-1.5 rounded-full font-medium"
-                style={{
-                  background: '#EEF2F8',
-                  color: '#1B3A6B',
-                  fontSize: '1rem',
-                }}
-              >
+              <span key={h} className="px-4 py-1.5 rounded-full font-medium" style={{ background: '#EEF2F8', color: NAVY, fontSize: '1rem' }}>
                 ✓ {h}
               </span>
             ))}
           </div>
         </div>
 
-        {/* Right — QR codes */}
         <div className="flex flex-col justify-center gap-6 px-10 py-8" style={{ minWidth: 320 }}>
-          {/* QR 1 — Shopee */}
-          <div
-            className="flex flex-col items-center rounded-2xl p-6 border-2 text-center"
-            style={{ borderColor: '#EEF2F8', background: '#FAFBFF' }}
-          >
-            <QRCodeSVG
-              value="https://shopee.sg/starhealth"
-              size={150}
-              fgColor="#1B3A6B"
-              bgColor="transparent"
-              level="M"
-            />
-            <p
-              className="font-bold mt-4 text-[#1B3A6B]"
-              style={{ fontSize: '1.1rem' }}
-            >
-              Scan to Buy on Shopee
-            </p>
-            <p className="text-slate-400 mt-1" style={{ fontSize: '0.85rem' }}>
-              shopee.sg/starhealth
-            </p>
+          <div className="flex flex-col items-center rounded-2xl p-6 border-2 text-center" style={{ borderColor: '#EEF2F8', background: '#FAFBFF' }}>
+            <QRCodeSVG value="https://shopee.sg/starhealth" size={150} fgColor={NAVY} bgColor="transparent" level="M" />
+            <p className="font-bold mt-4" style={{ color: NAVY, fontSize: '1.1rem' }}>Scan to Buy on Shopee</p>
+            <p className="text-slate-400 mt-1" style={{ fontSize: '0.85rem' }}>shopee.sg/starhealth</p>
           </div>
-
-          {/* QR 2 — Tracker */}
-          <div
-            className="flex flex-col items-center rounded-2xl p-6 border-2 text-center"
-            style={{ borderColor: '#1B3A6B', background: '#EEF2F8' }}
-          >
-            <QRCodeSVG
-              value="https://skin-sync-three.vercel.app/tracker"
-              size={150}
-              fgColor="#1B3A6B"
-              bgColor="transparent"
-              level="M"
-            />
-            <p
-              className="font-bold mt-4 text-[#1B3A6B]"
-              style={{ fontSize: '1.1rem' }}
-            >
-              Scan to Track Recovery
-            </p>
-            <p className="text-slate-400 mt-1" style={{ fontSize: '0.85rem' }}>
-              Free 30-day tracker
-            </p>
+          <div className="flex flex-col items-center rounded-2xl p-6 border-2 text-center" style={{ borderColor: NAVY, background: '#EEF2F8' }}>
+            <QRCodeSVG value="https://skin-sync-three.vercel.app/tracker" size={150} fgColor={NAVY} bgColor="transparent" level="M" />
+            <p className="font-bold mt-4" style={{ color: NAVY, fontSize: '1.1rem' }}>Scan to Track Recovery</p>
+            <p className="text-slate-400 mt-1" style={{ fontSize: '0.85rem' }}>Free 30-day tracker</p>
           </div>
         </div>
       </div>
 
-      {/* Bottom */}
-      <div
-        className="px-10 py-4 border-t flex items-center justify-between shrink-0"
-        style={{ borderColor: '#EEF2F8', background: '#FAFBFF' }}
-      >
+      <div className="px-10 py-4 border-t flex items-center justify-between shrink-0" style={{ borderColor: '#EEF2F8', background: '#FAFBFF' }}>
         <p className="text-slate-400 font-medium" style={{ fontSize: '1rem' }}>
-          Available at <span className="text-[#1B3A6B]">Guardian · Watsons · Unity</span>
+          Available at <span style={{ color: NAVY }}>Guardian · Watsons · Unity</span>
         </p>
-        {/* Progress bar for countdown */}
         <div className="flex items-center gap-3">
           <div className="w-40 h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-1000"
-              style={{
-                width: `${(countdown / COUNTDOWN_SECONDS) * 100}%`,
-                background: countdown <= 10 ? '#C8102E' : '#1B3A6B',
-              }}
+            <div className="h-full rounded-full transition-all duration-1000"
+              style={{ width: `${(countdown / COUNTDOWN_SECONDS) * 100}%`, background: countdown <= 10 ? RED_ACCENT : NAVY }}
             />
           </div>
-          <span className="text-slate-400" style={{ fontSize: '0.9rem' }}>
-            Returning to home in {countdown}s
-          </span>
+          <span className="text-slate-400" style={{ fontSize: '0.9rem' }}>home in {countdown}s</span>
         </div>
       </div>
     </div>

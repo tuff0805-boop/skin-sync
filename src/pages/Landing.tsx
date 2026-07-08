@@ -323,7 +323,7 @@ export default function Landing() {
           to="/kiosk"
           className="text-xs text-slate-300 hover:text-slate-500 transition-colors"
         >
-          Staff: Launch Kiosk Mode →
+          Staff: Launch Glasshouse Station →
         </Link>
       </div>
     </div>

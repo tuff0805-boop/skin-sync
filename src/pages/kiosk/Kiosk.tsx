@@ -1,118 +1,116 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { KioskScreen, QuizAnswers } from './types'
-import KioskAttract from './KioskAttract'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import type { KioskScreen, QuizAnswers } from './types'
+
+import GlasshouseHome from './GlasshouseHome'
 import KioskScan from './KioskScan'
 import KioskQuiz from './KioskQuiz'
 import KioskResult from './KioskResult'
 import KioskThankYou from './KioskThankYou'
+import ReturnScan from './ReturnScan'
+import ReturnVerify from './ReturnVerify'
+import ReturnDrop from './ReturnDrop'
+import ReturnReward from './ReturnReward'
 
-const IDLE_TIMEOUT_MS = 30_000
+const IDLE_MS = 30_000
 
 export default function Kiosk() {
-  const navigate = useNavigate()
-  const [screen, setScreen] = useState<KioskScreen>('attract')
+  const [screen, setScreen] = useState<KioskScreen>({ flow: 'home' })
   const [answers, setAnswers] = useState<QuizAnswers>({})
-  const [transitioning, setTransitioning] = useState(false)
-  const [logoTaps, setLogoTaps] = useState(0)
-  const logoTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [visible, setVisible] = useState(true)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tapTimes = useRef<number[]>([])
+  const [tapHint, setTapHint] = useState(false)
 
-  // Reset idle timer on any interaction
+  const transition = useCallback((next: KioskScreen) => {
+    setVisible(false)
+    setTimeout(() => {
+      setScreen(next)
+      setVisible(true)
+    }, 300)
+  }, [])
+
+  const goHome = useCallback(() => {
+    setAnswers({})
+    transition({ flow: 'home' })
+  }, [transition])
+
   const resetIdle = useCallback(() => {
     if (idleTimer.current) clearTimeout(idleTimer.current)
-    if (screen !== 'attract') {
-      idleTimer.current = setTimeout(() => {
-        advanceTo('attract')
-      }, IDLE_TIMEOUT_MS)
-    }
-  }, [screen]) // eslint-disable-line react-hooks/exhaustive-deps
+    idleTimer.current = setTimeout(goHome, IDLE_MS)
+  }, [goHome])
 
   useEffect(() => {
-    window.addEventListener('pointerdown', resetIdle)
     resetIdle()
+    window.addEventListener('pointerdown', resetIdle)
     return () => {
       window.removeEventListener('pointerdown', resetIdle)
       if (idleTimer.current) clearTimeout(idleTimer.current)
     }
   }, [resetIdle])
 
-  const advanceTo = (next: KioskScreen) => {
-    setTransitioning(true)
-    setTimeout(() => {
-      setScreen(next)
-      if (next === 'attract') setAnswers({})
-      setTransitioning(false)
-    }, 300)
+  const handleLogoTap = () => {
+    const now = Date.now()
+    tapTimes.current = [...tapTimes.current, now].filter(t => now - t < 2000)
+    if (tapTimes.current.length === 2) {
+      setTapHint(true)
+      setTimeout(() => setTapHint(false), 1500)
+    }
+    if (tapTimes.current.length >= 3) {
+      tapTimes.current = []
+      setTapHint(false)
+      goHome()
+    }
   }
 
-  // Triple-tap logo to exit kiosk
-  const handleLogoTap = () => {
-    const next = logoTaps + 1
-    setLogoTaps(next)
-
-    if (logoTapTimer.current) clearTimeout(logoTapTimer.current)
-
-    if (next >= 3) {
-      setLogoTaps(0)
-      navigate('/')
-      return
+  const renderScreen = () => {
+    if (screen.flow === 'home') {
+      return (
+        <GlasshouseHome
+          onAssessment={() => transition({ flow: 'assessment', screen: 'scan' })}
+          onReturn={() => transition({ flow: 'return', screen: 'scan' })}
+        />
+      )
     }
 
-    logoTapTimer.current = setTimeout(() => setLogoTaps(0), 2000)
-  }
+    if (screen.flow === 'assessment') {
+      if (screen.screen === 'scan') return <KioskScan onDone={() => transition({ flow: 'assessment', screen: 'quiz' })} />
+      if (screen.screen === 'quiz') return <KioskQuiz answers={answers} setAnswers={setAnswers} onDone={() => transition({ flow: 'assessment', screen: 'result' })} />
+      if (screen.screen === 'result') return <KioskResult answers={answers} onDone={() => transition({ flow: 'assessment', screen: 'thankyou' })} />
+      if (screen.screen === 'thankyou') return <KioskThankYou onDone={goHome} />
+    }
 
-  const handleQuizComplete = (quizAnswers: QuizAnswers) => {
-    setAnswers(quizAnswers)
-    advanceTo('result')
-  }
+    if (screen.flow === 'return') {
+      if (screen.screen === 'scan') return <ReturnScan onDone={() => transition({ flow: 'return', screen: 'verify' })} onBack={goHome} />
+      if (screen.screen === 'verify') return <ReturnVerify onDone={() => transition({ flow: 'return', screen: 'drop' })} />
+      if (screen.screen === 'drop') return <ReturnDrop onDone={() => transition({ flow: 'return', screen: 'reward' })} />
+      if (screen.screen === 'reward') return <ReturnReward onDone={goHome} />
+    }
 
-  const sharedProps = {
-    onAdvance: advanceTo,
-    onLogoTap: handleLogoTap,
+    return null
   }
 
   return (
-    <div
-      className="fixed inset-0 overflow-hidden select-none"
-      style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-    >
-      {/* Screen fade transition */}
+    <div className="kiosk-screen bg-white select-none" style={{ touchAction: 'none', fontFamily: 'Inter, system-ui, sans-serif' }}>
+      {/* Hidden logo tap zone */}
       <div
-        className="w-full h-full transition-opacity duration-300"
-        style={{ opacity: transitioning ? 0 : 1 }}
+        className="fixed top-4 left-4 z-50 cursor-pointer"
+        onPointerDown={handleLogoTap}
       >
-        {screen === 'attract' && (
-          <KioskAttract
-            {...sharedProps}
-            logoTapCount={logoTaps}
-          />
-        )}
-        {screen === 'scan' && <KioskScan {...sharedProps} />}
-        {screen === 'quiz' && (
-          <KioskQuiz
-            {...sharedProps}
-            onComplete={handleQuizComplete}
-          />
-        )}
-        {screen === 'result' && (
-          <KioskResult
-            {...sharedProps}
-            answers={answers}
-          />
-        )}
-        {screen === 'thankyou' && <KioskThankYou {...sharedProps} />}
+        <img src="/starhealth-logo.jpg" alt="" className="h-8 w-auto object-contain opacity-20" />
       </div>
 
-      {/* Staff exit hint — shows briefly after 2 taps */}
-      {logoTaps === 2 && (
-        <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-2 rounded-full text-white text-sm font-medium shadow-lg animate-fade-in"
-          style={{ background: 'rgba(200,16,46,0.9)' }}
-        >
-          Tap logo once more to exit kiosk mode
+      {tapHint && (
+        <div className="fixed top-16 left-4 z-50 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-red-500 shadow-lg animate-fade-in">
+          Tap once more to exit
         </div>
       )}
+
+      <div
+        className="w-full h-full transition-opacity duration-300"
+        style={{ opacity: visible ? 1 : 0 }}
+      >
+        {renderScreen()}
+      </div>
     </div>
   )
 }

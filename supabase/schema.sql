@@ -28,3 +28,15 @@ CREATE POLICY "Public select checkins" ON tracker_checkins FOR SELECT USING (tru
 
 -- Storage bucket for tracker photos (run via Supabase dashboard or CLI)
 -- INSERT INTO storage.buckets (id, name, public) VALUES ('tracker-photos', 'tracker-photos', true);
+
+-- Smart-Loop recycling return log (Glasshouse Station)
+CREATE TABLE smart_loop_returns (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  returned_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE smart_loop_returns ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public insert smart_loop_returns" ON smart_loop_returns FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public select smart_loop_returns" ON smart_loop_returns FOR SELECT USING (true);
