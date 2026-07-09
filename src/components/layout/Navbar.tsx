@@ -28,6 +28,8 @@ export default function Navbar() {
               src="/starhealth-logo.jpg"
               alt="StarHealth Mom Essentials"
               className="h-10 w-auto object-contain"
+              loading="lazy"
+              decoding="async"
             />
           </Link>
 

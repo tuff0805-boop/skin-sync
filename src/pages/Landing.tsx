@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Shield, Baby, Stethoscope, CheckCircle2, TrendingDown, Users, Star, ChevronRight } from 'lucide-react'
-import Spline from '@splinetool/react-spline'
+import React, { Suspense } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+
+const Spline = React.lazy(() => import('@splinetool/react-spline'))
+const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const trustBadges = [
   {
@@ -72,13 +75,19 @@ export default function Landing() {
     <div className="page-transition">
       {/* Hero */}
       <section className="relative overflow-hidden min-h-screen text-white flex items-center bg-brand-navy">
-        {/* Spline 3D background */}
+        {/* Spline 3D background — lazy loaded, skipped on reduced motion */}
         <div className="absolute inset-0 z-0">
-          <Spline
-            scene="https://prod.spline.design/U0a9-ApBJkY50LNE/scene.splinecode"
-            className="w-full h-full"
-            style={{ width: '100%', height: '100%' }}
-          />
+          {prefersReducedMotion ? (
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-blue-50" />
+          ) : (
+            <Suspense fallback={<div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-blue-50" />}>
+              <Spline
+                scene="https://prod.spline.design/U0a9-ApBJkY50LNE/scene.splinecode"
+                className="w-full h-full"
+                style={{ width: '100%', height: '100%' }}
+              />
+            </Suspense>
+          )}
         </div>
         {/* Dark overlay for text readability */}
         <div className="absolute inset-0 z-10 bg-black/20" />

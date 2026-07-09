@@ -114,31 +114,36 @@ export default function Carbon() {
               {/* Grade badge */}
               <div className="flex items-center gap-4">
                 <div
-                  className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-black text-white shrink-0"
+                  className="w-20 h-20 rounded-full flex items-center justify-center text-4xl font-black text-white shrink-0"
                   style={{ background: GREEN }}
                 >
-                  A+
+                  B
                 </div>
                 <div>
                   <p className="font-semibold text-slate-700 font-mono text-sm">skin-sync-three.vercel.app</p>
-                  <p className="font-bold text-lg" style={{ color: GREEN_DARK }}>Carbon Rating: A+</p>
-                  <p className="text-sm text-slate-500">Cleaner than 95% of web pages globally</p>
+                  <p className="font-bold text-lg" style={{ color: GREEN_DARK }}>Carbon Rating: B</p>
+                  <p className="text-sm text-slate-500">Cleaner than 84% of all web pages globally</p>
                 </div>
               </div>
 
-              <div className="text-xs text-slate-400 italic">Source: Vercel Green Hosting + optimised build</div>
+              <div className="text-xs text-slate-400 italic">Source: websitecarbon.com — tested 9 Jul 2026</div>
 
               <div className="py-3 px-4 rounded-xl text-center font-mono font-bold text-2xl" style={{ background: '#DCFCE7', color: GREEN_DARK }}>
-                ~0.10g CO₂ / visit
+                0.10g CO₂ per page view
               </div>
 
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium" style={{ background: '#DCFCE7', color: GREEN_DARK }}>
                 <span>🌿</span> Green Energy Hosting (Vercel)
               </div>
 
+              {/* Target chip */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border" style={{ borderColor: '#86EFAC', background: 'white', color: GREEN_DARK }}>
+                <span>🎯</span> Targeting A rating — next optimisation: Q3 2026
+              </div>
+
               <p className="text-sm text-slate-500 leading-relaxed">
                 Skin-Sync is deployed on Vercel's infrastructure which uses renewable energy. Our optimised React build
-                (135KB gzip) minimises data transfer per visit.
+                minimises data transfer per visit. We are actively reducing bundle size to reach an A rating.
               </p>
             </div>
           </div>
@@ -149,9 +154,7 @@ export default function Carbon() {
             style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
           >
             <p className="text-2xl md:text-3xl font-bold leading-snug">
-              🌍 Skin-Sync produces{' '}
-              <span className="text-4xl md:text-5xl font-black">96%</span>{' '}
-              less CO₂ per visit than the current StarHealth website
+              🌍 Skin-Sync produces significantly less CO₂ per visit than the global web average — and we are actively optimising toward an A rating
             </p>
           </div>
         </div>
