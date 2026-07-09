@@ -9,6 +9,7 @@ import ProofWall from '@/pages/ProofWall'
 import Kiosk from '@/pages/kiosk/Kiosk'
 import Shopee from '@/pages/Shopee'
 import QRHandout from '@/pages/QRHandout'
+import Carbon from '@/pages/Carbon'
 
 function AppShell() {
   const location = useLocation()
@@ -30,6 +31,7 @@ function AppShell() {
           <Route path="/proof" element={<ProofWall />} />
           <Route path="/shopee" element={<Shopee />} />
           <Route path="/qr" element={<QRHandout />} />
+          <Route path="/carbon" element={<Carbon />} />
         </Routes>
       </main>
       <Footer />
