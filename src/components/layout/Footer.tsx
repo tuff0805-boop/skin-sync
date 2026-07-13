@@ -55,6 +55,12 @@ export default function Footer() {
           <p>© 2025 StarHealth Pte Ltd. All rights reserved. Powered by Graham's Natural Alternatives.</p>
           <div className="flex items-center gap-4">
             <p>Graham's products are TGA-listed in Australia. This tool does not constitute medical advice.</p>
+            <Link to="/channels" className="text-slate-600 hover:text-white transition-colors whitespace-nowrap">
+              📦 Channel Strategy
+            </Link>
+            <Link to="/community" className="text-slate-600 hover:text-white transition-colors whitespace-nowrap">
+              🤝 Community Strategy
+            </Link>
             <Link to="/carbon" className="text-slate-600 hover:text-white transition-colors whitespace-nowrap">
               🌿 Carbon Report
             </Link>

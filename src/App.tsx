@@ -10,6 +10,8 @@ import Kiosk from '@/pages/kiosk/Kiosk'
 import Shopee from '@/pages/Shopee'
 import QRHandout from '@/pages/QRHandout'
 import Carbon from '@/pages/Carbon'
+import Channels from '@/pages/Channels'
+import Community from '@/pages/Community'
 
 function AppShell() {
   const location = useLocation()
@@ -32,6 +34,8 @@ function AppShell() {
           <Route path="/shopee" element={<Shopee />} />
           <Route path="/qr" element={<QRHandout />} />
           <Route path="/carbon" element={<Carbon />} />
+          <Route path="/channels" element={<Channels />} />
+          <Route path="/community" element={<Community />} />
         </Routes>
       </main>
       <Footer />
