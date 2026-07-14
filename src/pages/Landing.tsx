@@ -217,6 +217,33 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* AI Guidance CTA */}
+      <section className="py-10 px-4 bg-white border-b border-slate-100">
+        <div className="max-w-4xl mx-auto">
+          <div
+            className="rounded-2xl px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+            style={{ background: 'linear-gradient(135deg, #EEF2F8, #F0FDF4)' }}
+          >
+            <div>
+              <span
+                className="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-2"
+                style={{ background: '#1B3A6B' }}
+              >
+                NEW
+              </span>
+              <p className="font-bold text-base" style={{ color: '#1B3A6B' }}>
+                AI Recovery Guidance — upload your weekly photo and get personalised usage recommendations
+              </p>
+            </div>
+            <Button size="sm" asChild className="shrink-0">
+              <Link to="/guidance">
+                Try It Free <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Social proof / Testimonials */}
       <section className="py-16 md:py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">

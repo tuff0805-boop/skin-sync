@@ -12,6 +12,7 @@ import QRHandout from '@/pages/QRHandout'
 import Carbon from '@/pages/Carbon'
 import Channels from '@/pages/Channels'
 import Community from '@/pages/Community'
+import Guidance from '@/pages/Guidance'
 
 function AppShell() {
   const location = useLocation()
@@ -36,6 +37,7 @@ function AppShell() {
           <Route path="/carbon" element={<Carbon />} />
           <Route path="/channels" element={<Channels />} />
           <Route path="/community" element={<Community />} />
+          <Route path="/guidance" element={<Guidance />} />
         </Routes>
       </main>
       <Footer />

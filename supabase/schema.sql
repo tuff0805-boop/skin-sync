@@ -40,3 +40,20 @@ ALTER TABLE smart_loop_returns ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Public insert smart_loop_returns" ON smart_loop_returns FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public select smart_loop_returns" ON smart_loop_returns FOR SELECT USING (true);
+
+-- AI Recovery Guidance records
+CREATE TABLE IF NOT EXISTS guidance_records (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_email TEXT,
+  product TEXT,
+  week_number INTEGER,
+  condition_assessment TEXT,
+  usage_recommendation TEXT,
+  refill_days INTEGER,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE guidance_records ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public insert guidance" ON guidance_records FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public select guidance" ON guidance_records FOR SELECT USING (true);
