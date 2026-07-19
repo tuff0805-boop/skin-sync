@@ -146,7 +146,7 @@ function LoadingCard() {
   return (
     <div className="rounded-2xl border-2 p-8 text-center" style={{ borderColor: '#DBEAFE', background: '#EFF6FF' }}>
       <Loader2 className="w-10 h-10 mx-auto mb-4 animate-spin" style={{ color: NAVY }} />
-      <h3 className="font-bold text-xl mb-2" style={{ color: NAVY }}>🔬 Analysing your skin condition…</h3>
+      <h3 className="font-bold text-xl mb-2" style={{ color: NAVY }}>Analysing your skin condition…</h3>
       <p className="text-slate-500 text-sm mb-5">Comparing with recovery patterns from our user community</p>
       <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
         <div
@@ -222,7 +222,7 @@ export default function Guidance() {
       <section className="py-16 px-4 text-center" style={{ background: 'linear-gradient(160deg, #EEF2F8 0%, #F0FDF4 100%)' }}>
         <div className="max-w-3xl mx-auto">
           <span className="inline-block px-4 py-1.5 rounded-full text-sm font-bold mb-5 text-white" style={{ background: NAVY }}>
-            🤖 AI Recovery Guidance System
+            AI Recovery Guidance System
           </span>
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4" style={{ color: NAVY }}>
             Smart Usage.{' '}

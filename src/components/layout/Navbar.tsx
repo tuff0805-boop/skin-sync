@@ -9,8 +9,8 @@ const navLinks = [
   { to: '/quiz', label: 'Skin Assessment' },
   { to: '/tracker', label: '30-Day Tracker' },
   { to: '/proof', label: 'Results Wall' },
-  { to: '/guidance', label: '🔬 AI Skin Guidance' },
-  { to: '/membership', label: '💎 Membership' },
+  { to: '/guidance', label: 'AI Skin Guidance' },
+  { to: '/membership', label: 'Membership' },
 ]
 
 export default function Navbar() {
