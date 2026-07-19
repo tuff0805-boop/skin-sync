@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -72,6 +72,9 @@ const questions: Question[] = [
 
 export default function Quiz() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const isBoothMode = searchParams.get('mode') === 'booth'
+
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState<string | null>(null)
@@ -81,9 +84,7 @@ export default function Quiz() {
   const progress = ((current) / questions.length) * 100
   const isLast = current === questions.length - 1
 
-  const handleSelect = (value: string) => {
-    setSelected(value)
-  }
+  const handleSelect = (value: string) => setSelected(value)
 
   const handleNext = () => {
     if (!selected) return
@@ -91,7 +92,8 @@ export default function Quiz() {
     setAnswers(newAnswers)
 
     if (isLast) {
-      navigate('/result', { state: { answers: newAnswers } })
+      // Pass booth mode through to the result page via state
+      navigate('/result', { state: { answers: newAnswers, boothMode: isBoothMode } })
       return
     }
 
@@ -116,6 +118,20 @@ export default function Quiz() {
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4">
       <div className="max-w-xl mx-auto">
+
+        {/* Booth mode welcome banner */}
+        {isBoothMode && (
+          <div
+            className="rounded-2xl px-5 py-4 mb-6 text-white text-center shadow-sm"
+            style={{ background: '#1B3A6B' }}
+          >
+            <p className="text-sm font-bold mb-0.5">🎪 Graham's Natural Alternatives Sampling Booth</p>
+            <p className="text-xs text-blue-200">
+              Complete your skin assessment to receive your matched product sample today
+            </p>
+          </div>
+        )}
+
         {/* Header */}
         <div className="text-center mb-8">
           <p className="text-sm text-slate-500 font-medium mb-1">

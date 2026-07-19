@@ -1,11 +1,39 @@
 import { useState } from 'react'
 import { useLocation, Link, useNavigate } from 'react-router-dom'
-import { ShoppingBag, ArrowRight, CheckCircle2, Leaf, Shield, Star, AlertCircle } from 'lucide-react'
+import { ShoppingBag, ArrowRight, CheckCircle2, Leaf, Shield, Star, AlertCircle, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { supabase } from '@/lib/supabase'
+
+/* ── Product schema injected per recommendation for AI search visibility ──
+   Tells Google, ChatGPT, Perplexity etc. exactly what product this page
+   recommends, its brand, price, and availability — helps it surface in
+   "best eczema cream Singapore" AI-generated answers. */
+function ProductSchema({ product }: { product: Product }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.reason,
+    brand: { '@type': 'Brand', name: "Graham's Natural Alternatives" },
+    offers: {
+      '@type': 'Offer',
+      price: product.price.replace('SGD ', ''),
+      priceCurrency: 'SGD',
+      availability: 'https://schema.org/InStock',
+      url: 'https://shopee.sg/starhealth',
+    },
+    image: 'https://skin-sync-three.vercel.app/starhealth-logo.jpg',
+  }
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  )
+}
 
 interface Product {
   name: string
@@ -78,29 +106,34 @@ function getProductKey(answers: Record<string, string>): string {
 export default function Result() {
   const location = useLocation()
   const navigate = useNavigate()
-  const answers = (location.state as { answers: Record<string, string> })?.answers ?? {}
+  const state = location.state as { answers: Record<string, string>; boothMode?: boolean } | null
+  const answers = state?.answers ?? {}
+  const isBoothMode = state?.boothMode ?? false
 
   const productKey = getProductKey(answers)
   const product = products[productKey]
   const secondaryProduct = products[secondaryMap[productKey]]
 
+  // Tracker enrolment state
   const [email, setEmail] = useState('')
   const [enrolling, setEnrolling] = useState(false)
   const [enrolled, setEnrolled] = useState(false)
-  const [error, setError] = useState('')
+  const [enrollError, setEnrollError] = useState('')
+
+  // Booth signup state
+  const [boothContact, setBoothContact] = useState('')
+  const [boothConsent, setBoothConsent] = useState(false)
+  const [boothSaved, setBoothSaved] = useState(false)
+  const [boothSaving, setBoothSaving] = useState(false)
 
   const handleEnroll = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
     setEnrolling(true)
-    setError('')
+    setEnrollError('')
     try {
       const { error: sbError } = await supabase.from('tracker_users').upsert(
-        {
-          email,
-          product_recommended: product.name,
-          quiz_answers: answers,
-        },
+        { email, product_recommended: product.name, quiz_answers: answers },
         { onConflict: 'email' }
       )
       if (sbError) throw sbError
@@ -108,10 +141,22 @@ export default function Result() {
       setTimeout(() => navigate('/tracker', { state: { email } }), 1200)
     } catch (err) {
       console.error(err)
-      setError('Something went wrong. Please try again.')
+      setEnrollError('Something went wrong. Please try again.')
     } finally {
       setEnrolling(false)
     }
+  }
+
+  const handleBoothSignup = async () => {
+    if (!boothConsent && !boothContact) return
+    setBoothSaving(true)
+    await supabase.from('booth_signups').insert({
+      email_or_contact: boothContact || null,
+      product_recommended: product.name,
+      consent_given: boothConsent,
+    })
+    setBoothSaved(true)
+    setBoothSaving(false)
   }
 
   if (!answers.area) {
@@ -129,6 +174,9 @@ export default function Result() {
 
   return (
     <div className="min-h-screen bg-slate-50 page-transition">
+      {/* Dynamic Product schema for AI search */}
+      <ProductSchema product={product} />
+
       {/* Hero result */}
       <div className={`bg-gradient-to-br ${product.gradient} border-b border-brand-navy/10 py-12 px-4`}>
         <div className="max-w-2xl mx-auto text-center">
@@ -145,12 +193,26 @@ export default function Result() {
             ))}
           </div>
 
-          <Button size="lg" asChild>
-            <a href="https://shopee.sg/starhealth" target="_blank" rel="noopener noreferrer">
-              <ShoppingBag className="w-4 h-4" />
-              Buy on Shopee — {product.price}
-            </a>
-          </Button>
+          {/* Booth mode: sample collection CTA replaces/supplements buy button */}
+          {isBoothMode ? (
+            <div
+              className="rounded-2xl border-4 border-dashed p-6 mb-4"
+              style={{ borderColor: '#1B3A6B', background: 'rgba(27,58,107,0.06)' }}
+            >
+              <p className="text-2xl mb-2">🎁</p>
+              <p className="text-lg font-bold text-brand-navy mb-1">Show this screen to our team</p>
+              <p className="text-sm text-slate-600">
+                to collect your matched <span className="font-semibold">{product.name}</span> sample today
+              </p>
+            </div>
+          ) : (
+            <Button size="lg" asChild>
+              <a href="https://shopee.sg/starhealth" target="_blank" rel="noopener noreferrer">
+                <ShoppingBag className="w-4 h-4" />
+                Buy on Shopee — {product.price}
+              </a>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -206,6 +268,76 @@ export default function Result() {
           </CardContent>
         </Card>
 
+        {/* ── BOOTH MODE SECTIONS ── */}
+        {isBoothMode && (
+          <>
+            {/* 7-day return reminder */}
+            <Card className="border-amber-200 bg-amber-50">
+              <CardContent className="pt-6">
+                <h2 className="font-semibold text-amber-800 mb-2 flex items-center gap-2">
+                  📅 Come back in 7 days
+                </h2>
+                <p className="text-amber-700 text-sm leading-relaxed">
+                  After using your sample for a week, we'd love to hear how your skin is doing. Your review helps
+                  other people with eczema in Singapore find the right product.
+                </p>
+                <p className="text-xs text-amber-600 mt-2 font-medium">
+                  Leave a review at: <span className="font-mono">skin-sync-three.vercel.app/proof</span>
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Booth consent/signup */}
+            <Card className="border-brand-navy/20 bg-gradient-to-br from-brand-light to-white">
+              <CardContent className="pt-6">
+                {boothSaved ? (
+                  <div className="text-center py-4">
+                    <CheckCircle2 className="w-10 h-10 text-brand-navy mx-auto mb-3" />
+                    <p className="font-bold text-brand-navy">Thanks — we'll follow up in 7 days!</p>
+                    <p className="text-sm text-slate-500 mt-1">Your details have been saved securely.</p>
+                  </div>
+                ) : (
+                  <>
+                    <h2 className="font-semibold text-brand-navy mb-1">Stay in touch (optional)</h2>
+                    <p className="text-[#4A5568] text-sm mb-4">
+                      Leave your email or phone number and we'll remind you to share your experience after 7 days.
+                    </p>
+                    <Input
+                      placeholder="Email or phone number"
+                      value={boothContact}
+                      onChange={(e) => setBoothContact(e.target.value)}
+                      className="mb-3"
+                    />
+                    <label className="flex items-start gap-3 cursor-pointer mb-4">
+                      <input
+                        type="checkbox"
+                        checked={boothConsent}
+                        onChange={(e) => setBoothConsent(e.target.checked)}
+                        className="mt-0.5 accent-brand-navy"
+                      />
+                      <span className="text-xs text-slate-600 leading-relaxed">
+                        I consent to being contacted in 7 days for a follow-up on my experience with the Graham's
+                        sample. My contact details will not be shared with third parties.
+                      </span>
+                    </label>
+                    <Button
+                      className="w-full"
+                      onClick={handleBoothSignup}
+                      disabled={boothSaving || (!boothContact && !boothConsent)}
+                    >
+                      {boothSaving ? 'Saving…' : 'Save my details'}
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                    <p className="text-xs text-slate-400 mt-2 text-center">
+                      Or skip — your sample recommendation above is all you need.
+                    </p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </>
+        )}
+
         {/* Tracker enrolment */}
         <Card className="border-brand-navy/20 bg-gradient-to-br from-brand-light to-white">
           <CardContent className="pt-6">
@@ -235,16 +367,44 @@ export default function Result() {
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </form>
-                {error && <p className="text-red-500 text-xs mt-2">{error}</p>}
+                {enrollError && <p className="text-red-500 text-xs mt-2">{enrollError}</p>}
                 <p className="text-xs text-slate-400 mt-2">No spam. Your data is stored securely and never shared.</p>
               </>
             )}
           </CardContent>
         </Card>
 
+        {/* Google Review prompt (always shown, more prominent in booth mode) */}
+        <Card className={isBoothMode ? 'border-green-200 bg-green-50' : 'border-slate-100'}>
+          <CardContent className="pt-6">
+            <h2 className="font-semibold text-[#1A1A2E] mb-2 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-green-600" />
+              {isBoothMode ? 'After trying your sample — leave us a Google Review' : 'Tried Graham\'s? Share your experience'}
+            </h2>
+            <p className="text-sm text-slate-600 mb-4 leading-relaxed">
+              {isBoothMode
+                ? 'Come back in 7 days and tell us how your skin responded. Your honest review helps other Singapore families with eczema make the right choice.'
+                : 'If you\'ve already tried Graham\'s Natural Alternatives, a Google Review helps other families with eczema find safe, effective relief.'}
+            </p>
+            <a
+              href="https://g.page/r/starhealth-sg/review"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ background: '#4285F4' }}
+            >
+              ⭐ Leave a Google Review
+              <ArrowRight className="w-3 h-3" />
+            </a>
+            <p className="text-xs text-slate-400 mt-2">
+              Opens Google Reviews for StarHealth Singapore
+            </p>
+          </CardContent>
+        </Card>
+
         <div className="text-center">
           <Button variant="ghost" size="sm" asChild>
-            <Link to="/quiz">Retake assessment</Link>
+            <Link to={isBoothMode ? '/quiz?mode=booth' : '/quiz'}>Retake assessment</Link>
           </Button>
         </div>
       </div>

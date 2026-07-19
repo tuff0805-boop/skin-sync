@@ -13,6 +13,7 @@ import Carbon from '@/pages/Carbon'
 import Channels from '@/pages/Channels'
 import Community from '@/pages/Community'
 import Guidance from '@/pages/Guidance'
+import Membership from '@/pages/Membership'
 
 function AppShell() {
   const location = useLocation()
@@ -38,6 +39,7 @@ function AppShell() {
           <Route path="/channels" element={<Channels />} />
           <Route path="/community" element={<Community />} />
           <Route path="/guidance" element={<Guidance />} />
+          <Route path="/membership" element={<Membership />} />
         </Routes>
       </main>
       <Footer />

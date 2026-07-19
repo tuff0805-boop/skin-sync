@@ -57,3 +57,17 @@ ALTER TABLE guidance_records ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Public insert guidance" ON guidance_records FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public select guidance" ON guidance_records FOR SELECT USING (true);
+
+-- Sampling booth sign-ups (booth mode on /quiz?mode=booth)
+CREATE TABLE IF NOT EXISTS booth_signups (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email_or_contact TEXT,
+  product_recommended TEXT NOT NULL,
+  consent_given BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE booth_signups ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public insert booth_signups" ON booth_signups FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public select booth_signups" ON booth_signups FOR SELECT USING (true);

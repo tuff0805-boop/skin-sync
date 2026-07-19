@@ -70,9 +70,96 @@ const testimonials = [
   },
 ]
 
+/* ── Organization schema — tells Google/ChatGPT/Perplexity who we are,
+   where to find us, and which social/retail profiles are authoritative.
+   Helps surface StarHealth in "where to buy Graham's in Singapore" answers. */
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['Organization', 'HealthAndBeautyBusiness'],
+  name: "Graham's Natural Alternatives",
+  alternateName: 'StarHealth Singapore',
+  url: 'https://skin-sync-three.vercel.app',
+  logo: 'https://skin-sync-three.vercel.app/starhealth-logo.jpg',
+  description:
+    "Singapore's authorised distributor of Graham's Natural Alternatives — TGA-listed, steroid-free eczema and sensitive skin creams safe from 2 years old.",
+  areaServed: { '@type': 'Country', name: 'Singapore' },
+  sameAs: [
+    'https://shopee.sg/starhealth',
+    'https://www.facebook.com/starhealthsg',
+  ],
+}
+
+/* ── FAQ schema — structured Q&As that AI answer engines (ChatGPT, Perplexity,
+   Google SGE) can cite directly in "People Also Ask" and AI-generated answers.
+   Targets high-intent eczema queries in Singapore. */
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: "Where can I buy Graham's Natural Alternatives in Singapore?",
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: "Graham's Natural Alternatives is available in Singapore through StarHealth on Shopee (shopee.sg/starhealth) and at selected pharmacies. Use the Skin-Sync quiz to get a personalised recommendation before purchasing.",
+      },
+    },
+    {
+      '@type': 'Question',
+      name: "Is Graham's eczema cream safe for babies and young children?",
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: "Yes. Graham's Baby Natural Eczema Cream is specifically formulated for sensitive infant skin and is safe from birth. The standard Eczema & Psoriasis Cream is suitable from 2 years old. All products are steroid-free and TGA-listed.",
+      },
+    },
+    {
+      '@type': 'Question',
+      name: "Does Graham's Natural cream contain steroids?",
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: "No. Graham's Natural Alternatives products are completely steroid-free. They are formulated with nature-derived ingredients including colloidal oatmeal, and are registered with Australia's Therapeutic Goods Administration (TGA) for long-term safe use.",
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What is Skin-Sync and how does it work?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: "Skin-Sync is a free personalised skin assessment and 30-day recovery tracker powered by StarHealth Singapore. You answer 5 questions about your skin condition, receive a matched Graham's product recommendation, and track your daily progress with photo check-ins over 30 days.",
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How long does it take to see results from Graham\'s eczema cream?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Most users in the Skin-Sync tracker report visible improvement within 2–3 weeks of consistent daily use. The 30-day tracker is designed to help you stay accountable and document your progress with before-and-after photo comparisons at Day 0, 15, and 30.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can Graham\'s cream be used alongside steroid creams?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: "Graham's Natural Alternatives is steroid-free and can be used as a standalone treatment or as part of a transition away from topical steroids. If you are currently using prescription steroids, consult your doctor before switching. The Skin-Sync assessment will flag this and tailor your recommendation accordingly.",
+      },
+    },
+  ],
+}
+
 export default function Landing() {
   return (
     <div className="page-transition">
+      {/* Organization schema for AI search and Google Knowledge Panel */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+      />
+      {/* FAQ schema for Google SGE, ChatGPT, and Perplexity featured answers */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden min-h-screen text-white flex items-center bg-brand-navy">
         {/* Spline 3D background — lazy loaded, skipped on reduced motion */}
