@@ -63,6 +63,15 @@ type ModelStatus = 'loading' | 'ready' | 'error'
 
 interface DebugPred { className: string; probability: number }
 
+const isDebug = import.meta.env.DEV || new URLSearchParams(window.location.search).get('debug') === '1'
+
+function listCamerasAlert() {
+  navigator.mediaDevices.enumerateDevices().then(devices => {
+    const videoDevices = devices.filter(d => d.kind === 'videoinput')
+    alert(JSON.stringify(videoDevices.map(d => ({ label: d.label, id: d.deviceId.slice(0, 12) })), null, 2))
+  })
+}
+
 export default function ReturnVerify({ onDone, onBack }: Props) {
   const [step, setStep] = useState<SubStep>('camera')
   const [modelStatus, setModelStatus] = useState<ModelStatus>('loading')
@@ -101,6 +110,7 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
       let rearCamera = videoDevices.find(d => /back|rear|environment/i.test(d.label))
       if (!rearCamera) rearCamera = videoDevices[videoDevices.length - 1]
       console.log('[SmartLoop] Selected camera:', rearCamera?.label, rearCamera?.deviceId)
+      alert(`[SmartLoop] Selected camera:\nLabel: ${rearCamera?.label || '(empty)'}\nID: ${rearCamera?.deviceId?.slice(0, 20) || 'none'}`)
 
       // Step 5 — Open by deviceId
       let stream: MediaStream
@@ -432,6 +442,16 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
             </div>
           )}
         </div>
+
+        {/* Debug: list cameras button — visible in dev or ?debug=1 */}
+        {isDebug && (
+          <button
+            onPointerDown={listCamerasAlert}
+            className="px-4 py-2 rounded-xl text-xs font-medium border border-slate-300 text-slate-500 bg-white active:scale-95 transition-transform"
+          >
+            Debug: List Cameras
+          </button>
+        )}
 
         {/* Status message */}
         {isWrong ? (
