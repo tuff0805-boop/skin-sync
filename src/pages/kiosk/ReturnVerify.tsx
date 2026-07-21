@@ -88,26 +88,28 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
   const startCamera = useCallback(async () => {
     try {
-      // deviceId-based selection — more reliable than facingMode on iPad Safari
+      // Step 1 — Get permission first so Safari populates device labels
+      const permStream = await navigator.mediaDevices.getUserMedia({ video: true })
+      permStream.getTracks().forEach(t => t.stop())
+
+      // Step 2 — Enumerate now that labels are available
+      const devices = await navigator.mediaDevices.enumerateDevices()
+      const videoDevices = devices.filter(d => d.kind === 'videoinput')
+      console.log('[SmartLoop] Video devices after permission:', videoDevices.map(d => ({ id: d.deviceId, label: d.label })))
+
+      // Step 3 & 4 — Find rear camera by label, fall back to last device
+      let rearCamera = videoDevices.find(d => /back|rear|environment/i.test(d.label))
+      if (!rearCamera) rearCamera = videoDevices[videoDevices.length - 1]
+      console.log('[SmartLoop] Selected camera:', rearCamera?.label, rearCamera?.deviceId)
+
+      // Step 5 — Open by deviceId
       let stream: MediaStream
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices()
-        const videoDevices = devices.filter(d => d.kind === 'videoinput')
-        const rearCamera =
-          videoDevices.find(d => /back|rear|environment/i.test(d.label)) ??
-          videoDevices[videoDevices.length - 1] // iOS lists rear camera last
-        if (rearCamera?.deviceId) {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { deviceId: { exact: rearCamera.deviceId }, width: { ideal: 640 }, height: { ideal: 480 } },
-          })
-        } else {
-          throw new Error('No video devices found')
-        }
-      } catch {
-        // Fall back to facingMode hint if enumerate/deviceId path fails
+      if (rearCamera?.deviceId) {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+          video: { deviceId: { exact: rearCamera.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
         })
+      } else {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
       }
       streamRef.current = stream
       if (videoRef.current) {
