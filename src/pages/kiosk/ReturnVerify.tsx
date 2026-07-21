@@ -88,13 +88,23 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
   const startCamera = useCallback(async () => {
     try {
-      // Try exact rear camera first; fall back to preferred if constraint rejected
+      // deviceId-based selection — more reliable than facingMode on iPad Safari
       let stream: MediaStream
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { exact: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
-        })
+        const devices = await navigator.mediaDevices.enumerateDevices()
+        const videoDevices = devices.filter(d => d.kind === 'videoinput')
+        const rearCamera =
+          videoDevices.find(d => /back|rear|environment/i.test(d.label)) ??
+          videoDevices[videoDevices.length - 1] // iOS lists rear camera last
+        if (rearCamera?.deviceId) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { deviceId: { exact: rearCamera.deviceId }, width: { ideal: 640 }, height: { ideal: 480 } },
+          })
+        } else {
+          throw new Error('No video devices found')
+        }
       } catch {
+        // Fall back to facingMode hint if enumerate/deviceId path fails
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
         })
