@@ -1,75 +1,418 @@
-import { useEffect, useState } from 'react'
-import { GREEN, GREEN_DARK } from './types'
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { GREEN, GREEN_DARK, RED_ACCENT } from './types'
+
+const MODEL_BASE = 'https://teachablemachine.withgoogle.com/models/1A_WSZYVq/'
+const PRODUCT_NAME = "Grahams Natural Baby Eczema Cream"
+const GRAHAM_THRESHOLD = 0.85
+const WRONG_THRESHOLD = 0.70
+const PREDICT_INTERVAL_MS = 500
+
+type SubStep = 'camera' | 'loading' | 'confirm'
+
+declare global {
+  interface Window {
+    tmImage?: {
+      load: (
+        modelURL: string,
+        metadataURL: string
+      ) => Promise<{
+        predict: (
+          el: HTMLVideoElement | HTMLCanvasElement
+        ) => Promise<Array<{ className: string; probability: number }>>
+      }>
+    }
+  }
+}
 
 interface Props {
   onDone: () => void
+  onBack: () => void
 }
 
-export default function ReturnVerify({ onDone }: Props) {
-  const [phase, setPhase] = useState<'verifying' | 'done'>('verifying')
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return }
+    const s = document.createElement('script')
+    s.src = src
+    s.onload = () => resolve()
+    s.onerror = () => reject(new Error(`Failed to load ${src}`))
+    document.head.appendChild(s)
+  })
+}
 
+function playDing() {
+  try {
+    const ctx = new AudioContext()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.type = 'sine'
+    osc.frequency.value = 880
+    gain.gain.setValueAtTime(0.3, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.3)
+  } catch {
+    // AudioContext not available in this environment
+  }
+}
+
+type WrongReason = 'wrong_product' | 'empty' | null
+
+export default function ReturnVerify({ onDone, onBack }: Props) {
+  const [step, setStep] = useState<SubStep>('camera')
+  const [modelLoaded, setModelLoaded] = useState(false)
+  const [modelError, setModelError] = useState(false)
+  const [wrongReason, setWrongReason] = useState<WrongReason>(null)
+  const [frozenFrame, setFrozenFrame] = useState<string | null>(null)
+
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const modelRef = useRef<Awaited<ReturnType<NonNullable<Window['tmImage']>['load']>> | null>(null)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const detectedRef = useRef(false) // guard against double-advance
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach(t => t.stop())
+    streamRef.current = null
+  }, [])
+
+  const startCamera = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+      })
+      streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+      }
+    } catch (e) {
+      console.error('Camera error:', e)
+    }
+  }, [])
+
+  const captureFrame = useCallback(() => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas) return
+    canvas.width = video.videoWidth || 640
+    canvas.height = video.videoHeight || 480
+    const ctx = canvas.getContext('2d')
+    if (ctx) ctx.drawImage(video, 0, 0)
+    setFrozenFrame(canvas.toDataURL('image/jpeg', 0.85))
+  }, [])
+
+  // Mount: load scripts + start camera
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('done'), 1200)
-    const t2 = setTimeout(onDone, 2400)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [onDone])
+    let mounted = true
+
+    const loadModel = async () => {
+      try {
+        // TM image 0.8 requires TF.js — load both in sequence
+        await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js')
+        await loadScript('https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js')
+        if (!mounted || !window.tmImage) return
+        const model = await window.tmImage.load(
+          MODEL_BASE + 'model.json',
+          MODEL_BASE + 'metadata.json'
+        )
+        modelRef.current = model
+        if (mounted) setModelLoaded(true)
+      } catch (e) {
+        console.error('TM model error:', e)
+        if (mounted) setModelError(true)
+      }
+    }
+
+    startCamera()
+    loadModel()
+
+    return () => {
+      mounted = false
+      stopCamera()
+      if (intervalRef.current) clearInterval(intervalRef.current)
+    }
+  }, [startCamera, stopCamera])
+
+  // Prediction loop — active only when model is ready and we're on camera step
+  useEffect(() => {
+    if (!modelLoaded || step !== 'camera') return
+
+    intervalRef.current = setInterval(async () => {
+      const video = videoRef.current
+      const model = modelRef.current
+      if (!video || !model || detectedRef.current) return
+      if (video.readyState < 2) return // not ready yet
+
+      const preds = await model.predict(video)
+      const get = (name: string) => preds.find(p => p.className === name)?.probability ?? 0
+
+      const grahamConf = get("Graham's product")
+      const notGrahamConf = get("Not Graham's product")
+      const emptyConf = get("Empty")
+
+      if (grahamConf >= GRAHAM_THRESHOLD) {
+        detectedRef.current = true
+        clearInterval(intervalRef.current!)
+        captureFrame()
+        stopCamera()
+        setStep('loading')
+        // After 1.5s loading screen, advance to confirm + play ding
+        setTimeout(() => {
+          setStep('confirm')
+          playDing()
+        }, 1500)
+      } else if (notGrahamConf >= WRONG_THRESHOLD) {
+        setWrongReason('wrong_product')
+      } else if (emptyConf >= WRONG_THRESHOLD) {
+        setWrongReason('empty')
+      } else {
+        setWrongReason(null)
+      }
+    }, PREDICT_INTERVAL_MS)
+
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+  }, [modelLoaded, step, captureFrame, stopCamera])
+
+  const handleScanAgain = useCallback(async () => {
+    detectedRef.current = false
+    setFrozenFrame(null)
+    setWrongReason(null)
+    setStep('camera')
+    await startCamera()
+  }, [startCamera])
+
+  // ── Loading screen ──────────────────────────────────────────────────────────
+  if (step === 'loading') {
+    return (
+      <div className="kiosk-screen flex flex-col bg-white">
+        <KioskHeader />
+        <div className="flex-1 flex flex-col items-center justify-center gap-8">
+          <div className="relative w-28 h-28">
+            <div className="absolute inset-0 rounded-full" style={{ border: `6px solid #E8F5E9` }} />
+            <div
+              className="absolute inset-0 rounded-full animate-spin"
+              style={{ border: `6px solid transparent`, borderTopColor: GREEN }}
+            />
+            <div className="absolute inset-0 flex items-center justify-center text-4xl">✓</div>
+          </div>
+          <div className="text-center">
+            <h2 className="text-3xl font-bold mb-2" style={{ color: GREEN_DARK }}>Analysing product…</h2>
+            <p className="text-lg text-slate-500">Please wait a moment</p>
+          </div>
+        </div>
+        <KioskFooter />
+      </div>
+    )
+  }
+
+  // ── Confirm modal ───────────────────────────────────────────────────────────
+  if (step === 'confirm') {
+    return (
+      <div className="kiosk-screen flex flex-col relative overflow-hidden" style={{ background: '#F0FDF4' }}>
+        {/* Frozen camera frame as background */}
+        {frozenFrame && (
+          <div className="absolute inset-0 z-0">
+            <img src={frozenFrame} alt="" className="w-full h-full object-cover" style={{ opacity: 0.25 }} />
+            <div className="absolute inset-0" style={{ background: 'rgba(240,253,244,0.82)' }} />
+          </div>
+        )}
+
+        <div className="relative z-10 flex flex-col h-full">
+          <KioskHeader />
+          <div className="flex-1 flex items-center justify-center px-8">
+            <div
+              className="bg-white rounded-3xl shadow-2xl p-10 max-w-md w-full text-center animate-fade-in"
+              style={{ border: `3px solid ${GREEN}` }}
+            >
+              <div className="text-6xl mb-4">📦</div>
+              <p className="text-xl text-slate-600 mb-3 leading-relaxed">
+                To confirm — is this the product you are returning?
+              </p>
+              <p className="text-2xl font-bold mb-8" style={{ color: GREEN_DARK }}>
+                {PRODUCT_NAME}
+              </p>
+              <div className="flex flex-col gap-3">
+                <button
+                  className="w-full py-5 rounded-2xl text-white text-xl font-bold active:scale-95 transition-transform shadow-lg"
+                  style={{ background: GREEN }}
+                  onPointerDown={() => { stopCamera(); onDone() }}
+                >
+                  Yes, confirm return
+                </button>
+                <button
+                  className="w-full py-4 rounded-2xl text-xl font-medium border-2 active:scale-95 transition-transform"
+                  style={{ borderColor: GREEN, color: GREEN_DARK, background: 'white' }}
+                  onPointerDown={handleScanAgain}
+                >
+                  No, scan again
+                </button>
+              </div>
+            </div>
+          </div>
+          <KioskFooter />
+        </div>
+      </div>
+    )
+  }
+
+  // ── Camera screen ───────────────────────────────────────────────────────────
+  const isWrong = wrongReason !== null
 
   return (
-    <div className="kiosk-screen flex flex-col items-center justify-center gap-10 px-12" style={{ background: '#F0FDF4' }}>
-      <img src="/starhealth-logo.jpg" alt="StarHealth" className="h-12 w-auto object-contain" />
-
-      {/* Animated checkmark */}
-      <div className="relative flex items-center justify-center" style={{ width: 200, height: 200 }}>
-        {/* Outer ring animation */}
-        <div
-          className="absolute rounded-full"
-          style={{
-            width: 200, height: 200,
-            border: `6px solid ${GREEN}`,
-            opacity: phase === 'done' ? 1 : 0.3,
-            transition: 'all 0.6s ease',
-            transform: phase === 'done' ? 'scale(1)' : 'scale(0.8)',
-          }}
-        />
-        <div
-          className="absolute rounded-full animate-ping-slow"
-          style={{ width: 220, height: 220, border: `2px solid ${GREEN}44` }}
-        />
-
-        {/* Checkmark SVG */}
-        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-          <circle cx="40" cy="40" r="36" fill={phase === 'done' ? GREEN : '#D1FAE5'} style={{ transition: 'fill 0.4s ease' }} />
-          {phase === 'done' && (
-            <path d="M22 40 L34 52 L58 28" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
-              style={{ strokeDasharray: 60, strokeDashoffset: 0, animation: 'draw-check 0.4s ease forwards' }} />
-          )}
-        </svg>
+    <div className="kiosk-screen flex flex-col bg-white">
+      <div className="flex items-center justify-between px-10 py-6 border-b" style={{ borderColor: '#E8F5E9' }}>
+        <img src="/starhealth-logo.jpg" alt="StarHealth" className="h-12 w-auto object-contain" />
+        <div className="px-5 py-2 rounded-full font-bold text-white" style={{ background: GREEN, fontSize: '1rem' }}>
+          ♻️ Smart-Loop — AI Scan
+        </div>
+        <button
+          onPointerDown={onBack}
+          className="text-slate-400 font-medium text-sm px-4 py-2 rounded-lg border border-slate-200"
+        >
+          ← Cancel
+        </button>
       </div>
 
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-10">
+        <h1 className="text-3xl font-bold text-center" style={{ color: GREEN_DARK }}>
+          {modelLoaded ? 'Hold your product in front of the camera' : 'Loading AI scanner…'}
+        </h1>
+
+        {/* Camera frame */}
+        <div
+          className="relative rounded-3xl overflow-hidden shadow-2xl transition-all duration-300"
+          style={{
+            width: 480,
+            height: 360,
+            boxShadow: isWrong
+              ? `0 0 0 4px ${RED_ACCENT}, 0 8px 40px ${RED_ACCENT}44`
+              : `0 8px 40px ${GREEN}33`,
+          }}
+        >
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="w-full h-full object-cover"
+          />
+
+          {/* Corner bracket overlay */}
+          <div className="absolute inset-0 pointer-events-none">
+            {([
+              { top: 12, left: 12, borderTop: `4px solid`, borderLeft: `4px solid` },
+              { top: 12, right: 12, borderTop: `4px solid`, borderRight: `4px solid` },
+              { bottom: 12, left: 12, borderBottom: `4px solid`, borderLeft: `4px solid` },
+              { bottom: 12, right: 12, borderBottom: `4px solid`, borderRight: `4px solid` },
+            ] as React.CSSProperties[]).map((s, i) => (
+              <div
+                key={i}
+                className="absolute w-10 h-10 rounded-sm"
+                style={{
+                  ...s,
+                  borderColor: isWrong ? RED_ACCENT : GREEN,
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Red pulse overlay when wrong */}
+          {isWrong && (
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{ animation: 'pulse-border 1s ease-in-out infinite' }}
+            >
+              <div
+                className="absolute inset-0 rounded-3xl"
+                style={{ boxShadow: `inset 0 0 0 3px ${RED_ACCENT}` }}
+              />
+            </div>
+          )}
+
+          {/* Model loading overlay */}
+          {!modelLoaded && !modelError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-3xl">
+              <div className="text-white text-center">
+                <div
+                  className="w-12 h-12 rounded-full border-4 border-white/30 border-t-white animate-spin mx-auto mb-3"
+                />
+                <p className="text-sm font-medium">Loading AI model…</p>
+              </div>
+            </div>
+          )}
+
+          {/* Model error overlay */}
+          {modelError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-3xl">
+              <div className="text-white text-center px-6">
+                <p className="text-2xl mb-2">⚠️</p>
+                <p className="font-semibold">Could not load AI model</p>
+                <p className="text-sm text-white/70 mt-1">Please check your internet connection</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Status message */}
+        {isWrong ? (
+          <div className="text-center max-w-sm">
+            <p className="text-xl font-semibold" style={{ color: RED_ACCENT }}>
+              No Graham's product detected
+            </p>
+            <p className="text-slate-500 mt-1">
+              Please hold the product closer and face the logo toward the camera
+            </p>
+          </div>
+        ) : (
+          <p className="text-slate-500 text-lg text-center">
+            Hold your <strong>Grahams Natural Baby Eczema Cream</strong> in front of the camera
+          </p>
+        )}
+
+        {/* Confidence hint when model is active */}
+        {modelLoaded && !isWrong && (
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: GREEN }} />
+            <span className="text-sm text-slate-400">AI scanner active</span>
+          </div>
+        )}
+      </div>
+
+      {/* Hidden canvas for frame capture */}
+      <canvas ref={canvasRef} className="hidden" />
+
       <style>{`
-        @keyframes draw-check {
-          from { stroke-dashoffset: 60; }
-          to { stroke-dashoffset: 0; }
+        @keyframes pulse-border {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
         }
       `}</style>
 
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-3" style={{ color: GREEN_DARK }}>
-          {phase === 'verifying' ? 'Verifying Product…' : 'Product Verified! ✓'}
-        </h1>
-        <p className="text-xl text-slate-500">
-          {phase === 'verifying' ? 'Checking your Graham\'s packaging…' : 'Graham\'s product recognised. Ready to return.'}
-        </p>
-      </div>
+      <KioskFooter />
+    </div>
+  )
+}
 
-      {phase === 'done' && (
-        <div
-          className="px-8 py-4 rounded-2xl text-white text-xl font-bold animate-fade-in"
-          style={{ background: GREEN }}
-        >
-          ♻️ Eligible for Smart-Loop Reward
-        </div>
-      )}
+function KioskHeader() {
+  return (
+    <div className="flex items-center justify-between px-10 py-6 border-b" style={{ borderColor: '#E8F5E9' }}>
+      <img src="/starhealth-logo.jpg" alt="StarHealth" className="h-12 w-auto object-contain" />
+      <div className="px-5 py-2 rounded-full font-bold text-white" style={{ background: GREEN, fontSize: '1rem' }}>
+        ♻️ Smart-Loop Return
+      </div>
+      <div style={{ width: 100 }} />
+    </div>
+  )
+}
+
+function KioskFooter() {
+  return (
+    <div className="px-10 py-4 text-center text-xs text-slate-400 border-t" style={{ borderColor: '#E8F5E9' }}>
+      Glasshouse Station by StarHealth Singapore · Sustainable packaging programme
     </div>
   )
 }

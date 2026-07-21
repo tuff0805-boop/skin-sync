@@ -81,7 +81,7 @@ export default function Kiosk() {
 
     if (screen.flow === 'return') {
       if (screen.screen === 'scan') return <ReturnScan onDone={() => transition({ flow: 'return', screen: 'verify' })} onBack={goHome} />
-      if (screen.screen === 'verify') return <ReturnVerify onDone={() => transition({ flow: 'return', screen: 'drop' })} />
+      if (screen.screen === 'verify') return <ReturnVerify onDone={() => transition({ flow: 'return', screen: 'reward' })} onBack={() => transition({ flow: 'return', screen: 'scan' })} />
       if (screen.screen === 'drop') return <ReturnDrop onDone={() => transition({ flow: 'return', screen: 'reward' })} />
       if (screen.screen === 'reward') return <ReturnReward onDone={goHome} />
     }
