@@ -79,6 +79,7 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
   const [wrongReason, setWrongReason] = useState<WrongReason>(null)
   const [frozenFrame, setFrozenFrame] = useState<string | null>(null)
   const [debugPreds, setDebugPreds] = useState<DebugPred[]>([])
+  const [activeCameraLabel, setActiveCameraLabel] = useState<string>('')
 
   // kept for compat with existing checks
   const modelLoaded = modelStatus === 'ready'
@@ -97,30 +98,45 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
   const startCamera = useCallback(async () => {
     try {
-      // Step 1 — Get permission first so Safari populates device labels
-      const permStream = await navigator.mediaDevices.getUserMedia({ video: true })
-      permStream.getTracks().forEach(t => t.stop())
-
-      // Step 2 — Enumerate now that labels are available
-      const devices = await navigator.mediaDevices.enumerateDevices()
-      const videoDevices = devices.filter(d => d.kind === 'videoinput')
-      console.log('[SmartLoop] Video devices after permission:', videoDevices.map(d => ({ id: d.deviceId, label: d.label })))
-
-      // Step 3 & 4 — Find rear camera by label, fall back to last device
-      let rearCamera = videoDevices.find(d => /back|rear|environment/i.test(d.label))
-      if (!rearCamera) rearCamera = videoDevices[videoDevices.length - 1]
-      console.log('[SmartLoop] Selected camera:', rearCamera?.label, rearCamera?.deviceId)
-
-      // Step 5 — Open by deviceId
       let stream: MediaStream
-      if (rearCamera?.deviceId) {
+
+      // Primary: try known rear camera deviceId directly (bypasses all facingMode issues)
+      try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { deviceId: { exact: rearCamera.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { deviceId: { exact: '94C24E3CDC58C5210FCD' }, width: { ideal: 1280 }, height: { ideal: 720 } },
         })
-      } else {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        console.log('[SmartLoop] Opened via hardcoded deviceId')
+      } catch (e) {
+        console.log('[SmartLoop] Hardcoded deviceId failed, falling back to enumerate:', e)
+
+        // Step 1 — Get permission first so Safari populates device labels
+        const permStream = await navigator.mediaDevices.getUserMedia({ video: true })
+        permStream.getTracks().forEach(t => t.stop())
+
+        // Step 2 — Enumerate now that labels are available
+        const devices = await navigator.mediaDevices.enumerateDevices()
+        const videoDevices = devices.filter(d => d.kind === 'videoinput')
+        console.log('[SmartLoop] Video devices after permission:', videoDevices.map(d => ({ id: d.deviceId, label: d.label })))
+
+        // Step 3 & 4 — Find rear camera by label, fall back to last device
+        let rearCamera = videoDevices.find(d => /back|rear|environment/i.test(d.label))
+        if (!rearCamera) rearCamera = videoDevices[videoDevices.length - 1]
+        console.log('[SmartLoop] Selected camera:', rearCamera?.label, rearCamera?.deviceId)
+
+        if (rearCamera?.deviceId) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { deviceId: { exact: rearCamera.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          })
+        } else {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        }
       }
+
       streamRef.current = stream
+      const trackLabel = stream.getVideoTracks()[0]?.label ?? ''
+      setActiveCameraLabel(trackLabel)
+      console.log('[SmartLoop] Active track label:', trackLabel)
+
       if (videoRef.current) {
         // Set attributes imperatively before srcObject — required for iOS Safari
         // to honour the selected stream and render inline without switching cameras
@@ -371,7 +387,7 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
             autoPlay
             muted
             playsInline
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'none' }}
           />
 
           {/* Corner bracket overlay */}
@@ -456,6 +472,13 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
             Debug: List Cameras
           </button>
         )}
+
+        {/* Active camera label — always visible for on-device confirmation */}
+        {activeCameraLabel ? (
+          <p className="text-xs text-slate-400 text-center">
+            Active camera: <span className="font-medium text-slate-500">{activeCameraLabel}</span>
+          </p>
+        ) : null}
 
         {/* Status message */}
         {isWrong ? (
