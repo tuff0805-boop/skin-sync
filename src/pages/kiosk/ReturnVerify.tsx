@@ -3,7 +3,7 @@ import { GREEN, GREEN_DARK, RED_ACCENT } from './types'
 
 const MODEL_BASE = 'https://teachablemachine.withgoogle.com/models/1A_WSZYVq/'
 const PRODUCT_NAME = "Grahams Natural Baby Eczema Cream"
-const GRAHAM_THRESHOLD = 0.85
+const GRAHAM_THRESHOLD = 0.70  // lowered from 0.85 for initial debugging — raise once detection confirmed
 const WRONG_THRESHOLD = 0.70
 const PREDICT_INTERVAL_MS = 500
 
@@ -59,13 +59,20 @@ function playDing() {
 }
 
 type WrongReason = 'wrong_product' | 'empty' | null
+type ModelStatus = 'loading' | 'ready' | 'error'
+
+interface DebugPred { className: string; probability: number }
 
 export default function ReturnVerify({ onDone, onBack }: Props) {
   const [step, setStep] = useState<SubStep>('camera')
-  const [modelLoaded, setModelLoaded] = useState(false)
+  const [modelStatus, setModelStatus] = useState<ModelStatus>('loading')
   const [modelError, setModelError] = useState(false)
   const [wrongReason, setWrongReason] = useState<WrongReason>(null)
   const [frozenFrame, setFrozenFrame] = useState<string | null>(null)
+  const [debugPreds, setDebugPreds] = useState<DebugPred[]>([])
+
+  // kept for compat with existing checks
+  const modelLoaded = modelStatus === 'ready'
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -81,8 +88,9 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
   const startCamera = useCallback(async () => {
     try {
+      // { exact: 'environment' } forces the rear camera on iPads/tablets
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+        video: { facingMode: { exact: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
       })
       streamRef.current = stream
       if (videoRef.current) {
@@ -115,15 +123,17 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
         await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js')
         await loadScript('https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js')
         if (!mounted || !window.tmImage) return
+        console.log('[SmartLoop] tmImage available, loading model from', MODEL_BASE)
         const model = await window.tmImage.load(
           MODEL_BASE + 'model.json',
           MODEL_BASE + 'metadata.json'
         )
+        console.log('[SmartLoop] Model loaded successfully', model)
         modelRef.current = model
-        if (mounted) setModelLoaded(true)
+        if (mounted) setModelStatus('ready')
       } catch (e) {
-        console.error('TM model error:', e)
-        if (mounted) setModelError(true)
+        console.error('[SmartLoop] TM model error:', e)
+        if (mounted) { setModelStatus('error'); setModelError(true) }
       }
     }
 
@@ -148,6 +158,14 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
       if (video.readyState < 2) return // not ready yet
 
       const preds = await model.predict(video)
+
+      // Log raw predictions every tick so we can see them in DevTools
+      console.log('[SmartLoop] predictions:', preds.map(p => `${p.className}: ${(p.probability * 100).toFixed(1)}%`).join(' | '))
+
+      // Update debug overlay (top 2 by confidence)
+      const sorted = [...preds].sort((a, b) => b.probability - a.probability)
+      setDebugPreds(sorted.slice(0, 2))
+
       const get = (name: string) => preds.find(p => p.className === name)?.probability ?? 0
 
       const grahamConf = get("Graham's product")
@@ -278,6 +296,28 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center gap-6 px-10">
+        {/* Model status indicator */}
+        <div className="flex items-center gap-2">
+          {modelStatus === 'loading' && (
+            <>
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="text-sm text-amber-600 font-medium">Model loading…</span>
+            </>
+          )}
+          {modelStatus === 'ready' && (
+            <>
+              <div className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: GREEN }} />
+              <span className="text-sm font-medium" style={{ color: GREEN }}>Model ready — AI scanner active</span>
+            </>
+          )}
+          {modelStatus === 'error' && (
+            <>
+              <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+              <span className="text-sm text-red-600 font-medium">Model failed to load — please refresh</span>
+            </>
+          )}
+        </div>
+
         <h1 className="text-3xl font-bold text-center" style={{ color: GREEN_DARK }}>
           {modelLoaded ? 'Hold your product in front of the camera' : 'Loading AI scanner…'}
         </h1>
@@ -355,6 +395,23 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
               </div>
             </div>
           )}
+
+          {/* Debug overlay — live prediction confidence (bottom-left corner) */}
+          {modelLoaded && debugPreds.length > 0 && (
+            <div
+              className="absolute bottom-2 left-2 rounded-lg px-2 py-1.5 pointer-events-none"
+              style={{ background: 'rgba(0,0,0,0.55)' }}
+            >
+              {debugPreds.map(p => (
+                <div key={p.className} className="flex items-center gap-2">
+                  <span className="text-white/60" style={{ fontSize: 10 }}>{p.className}</span>
+                  <span className="font-mono font-bold text-white" style={{ fontSize: 10 }}>
+                    {(p.probability * 100).toFixed(1)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Status message */}
@@ -373,13 +430,6 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
           </p>
         )}
 
-        {/* Confidence hint when model is active */}
-        {modelLoaded && !isWrong && (
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: GREEN }} />
-            <span className="text-sm text-slate-400">AI scanner active</span>
-          </div>
-        )}
       </div>
 
       {/* Hidden canvas for frame capture */}
