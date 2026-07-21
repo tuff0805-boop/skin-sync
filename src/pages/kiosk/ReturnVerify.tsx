@@ -88,10 +88,17 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
   const startCamera = useCallback(async () => {
     try {
-      // { exact: 'environment' } forces the rear camera on iPads/tablets
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
-      })
+      // Try exact rear camera first; fall back to preferred if constraint rejected
+      let stream: MediaStream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { exact: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+        })
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+        })
+      }
       streamRef.current = stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream
@@ -168,7 +175,7 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
 
       const get = (name: string) => preds.find(p => p.className === name)?.probability ?? 0
 
-      const grahamConf = get("Graham's product")
+      const grahamConf = get("Graham's products")
       const notGrahamConf = get("Not Graham's product")
       const emptyConf = get("Empty")
 
