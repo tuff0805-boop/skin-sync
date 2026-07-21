@@ -68,7 +68,7 @@ const isDebug = import.meta.env.DEV || new URLSearchParams(window.location.searc
 function listCamerasAlert() {
   navigator.mediaDevices.enumerateDevices().then(devices => {
     const videoDevices = devices.filter(d => d.kind === 'videoinput')
-    alert(JSON.stringify(videoDevices.map(d => ({ label: d.label, id: d.deviceId.slice(0, 12) })), null, 2))
+    console.log('[SmartLoop] Camera list:', JSON.stringify(videoDevices.map(d => ({ label: d.label, id: d.deviceId.slice(0, 12) })), null, 2))
   })
 }
 
@@ -110,7 +110,6 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
       let rearCamera = videoDevices.find(d => /back|rear|environment/i.test(d.label))
       if (!rearCamera) rearCamera = videoDevices[videoDevices.length - 1]
       console.log('[SmartLoop] Selected camera:', rearCamera?.label, rearCamera?.deviceId)
-      alert(`[SmartLoop] Selected camera:\nLabel: ${rearCamera?.label || '(empty)'}\nID: ${rearCamera?.deviceId?.slice(0, 20) || 'none'}`)
 
       // Step 5 — Open by deviceId
       let stream: MediaStream
@@ -123,6 +122,11 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
       }
       streamRef.current = stream
       if (videoRef.current) {
+        // Set attributes imperatively before srcObject — required for iOS Safari
+        // to honour the selected stream and render inline without switching cameras
+        videoRef.current.setAttribute('autoplay', '')
+        videoRef.current.setAttribute('muted', '')
+        videoRef.current.setAttribute('playsinline', '')
         videoRef.current.srcObject = stream
         await videoRef.current.play()
       }
@@ -365,9 +369,9 @@ export default function ReturnVerify({ onDone, onBack }: Props) {
           <video
             ref={videoRef}
             autoPlay
-            playsInline
             muted
-            className="w-full h-full object-cover"
+            playsInline
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
 
           {/* Corner bracket overlay */}
