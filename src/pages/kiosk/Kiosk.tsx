@@ -75,7 +75,7 @@ export default function Kiosk() {
     if (screen.flow === 'assessment') {
       if (screen.screen === 'scan') return <KioskScan onDone={() => transition({ flow: 'assessment', screen: 'quiz' })} />
       if (screen.screen === 'quiz') return <KioskQuiz answers={answers} setAnswers={setAnswers} onDone={() => transition({ flow: 'assessment', screen: 'result' })} />
-      if (screen.screen === 'result') return <KioskResult answers={answers} onDone={() => transition({ flow: 'assessment', screen: 'thankyou' })} />
+      if (screen.screen === 'result') return <KioskResult answers={answers} onDone={() => transition({ flow: 'assessment', screen: 'thankyou' })} onReset={() => { setAnswers({}); transition({ flow: 'assessment', screen: 'quiz' }) }} />
       if (screen.screen === 'thankyou') return <KioskThankYou onDone={goHome} />
     }
 
