@@ -4,13 +4,15 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-const navLinks = [
+const navLinks: { to: string; label: string; internal?: boolean }[] = [
   { to: '/', label: 'Home' },
   { to: '/quiz', label: 'Skin Assessment' },
+  { to: '/products', label: 'Shop' },
   { to: '/tracker', label: '30-Day Tracker' },
   { to: '/proof', label: 'Results Wall' },
   { to: '/guidance', label: 'AI Skin Guidance' },
   { to: '/membership', label: 'Membership' },
+  { to: '/dashboard', label: 'Analytics', internal: true },
 ]
 
 export default function Navbar() {
@@ -42,13 +44,18 @@ export default function Navbar() {
                 key={link.to}
                 to={link.to}
                 className={cn(
-                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5',
                   location.pathname === link.to
                     ? 'bg-brand-light text-brand-navy'
                     : 'text-slate-600 hover:text-brand-navy hover:bg-brand-light'
                 )}
               >
                 {link.label}
+                {link.internal && (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white leading-none" style={{ background: '#64748B' }}>
+                    INT
+                  </span>
+                )}
               </Link>
             ))}
           </div>
@@ -78,13 +85,18 @@ export default function Navbar() {
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  'block px-4 py-3 rounded-lg text-sm font-medium transition-colors',
+                  'flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors',
                   location.pathname === link.to
                     ? 'bg-brand-light text-brand-navy'
                     : 'text-slate-600 hover:bg-brand-light'
                 )}
               >
                 {link.label}
+                {link.internal && (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white leading-none" style={{ background: '#64748B' }}>
+                    INT
+                  </span>
+                )}
               </Link>
             ))}
             <Button className="w-full mt-2" size="sm" asChild>

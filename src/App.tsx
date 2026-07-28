@@ -14,6 +14,8 @@ import Channels from '@/pages/Channels'
 import Community from '@/pages/Community'
 import Guidance from '@/pages/Guidance'
 import Membership from '@/pages/Membership'
+import Products from '@/pages/Products'
+import Dashboard from '@/pages/Dashboard'
 
 function AppShell() {
   const location = useLocation()
@@ -40,6 +42,8 @@ function AppShell() {
           <Route path="/community" element={<Community />} />
           <Route path="/guidance" element={<Guidance />} />
           <Route path="/membership" element={<Membership />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/dashboard" element={<Dashboard />} />
         </Routes>
       </main>
       <Footer />
